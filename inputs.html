@@ -410,8 +410,8 @@ declare their accepted timestep count, up to 64.</p>
 
 <span class="n">events</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>  <span class="c1"># B,T,C,L</span>
 <span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">np</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">&quot;events.npy&quot;</span><span class="p">,</span> <span class="n">events</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">restored</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">&quot;events.npy&quot;</span><span class="p">,</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"events.npy"</span><span class="p">,</span> <span class="n">events</span><span class="o">.</span><span class="n">numpy</span><span class="p">(),</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">restored</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"events.npy"</span><span class="p">,</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">assert</span> <span class="n">restored</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -462,13 +462,13 @@ that the image-bound export produces the same golden as the recipe. The board
 helper accepts a single resident v12 binary-event package. See the
 <a class="reference internal" href="models.html#export-a-trained-backbone-for-pynq-z2"><span class="std std-ref">recipe export instructions</span></a>.</p>
 <p>From the two-stage recipe output directory, write a new file for the board:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;PYTHON&#39;</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'PYTHON'</span>
 <span class="s">import numpy as np</span>
 
-<span class="s">golden = np.load(&quot;golden.npy&quot;, allow_pickle=False)  # B,T,C,H,W</span>
+<span class="s">golden = np.load("golden.npy", allow_pickle=False)  # B,T,C,H,W</span>
 <span class="s">if golden.ndim != 5 or golden.shape[0] != 1:</span>
-<span class="s">    raise ValueError(&quot;expected one B,T,C,H,W recipe window&quot;)</span>
-<span class="s">with open(&quot;golden-thwc.npy&quot;, &quot;xb&quot;) as output:</span>
+<span class="s">    raise ValueError("expected one B,T,C,H,W recipe window")</span>
+<span class="s">with open("golden-thwc.npy", "xb") as output:</span>
 <span class="s">    np.save(output, golden[0].transpose(0, 2, 3, 1), allow_pickle=False)</span>
 <span class="s">PYTHON</span>
 </pre></div>
@@ -484,8 +484,8 @@ helper accepts a single resident v12 binary-event package. See the
 <span class="kn">import</span><span class="w"> </span><span class="nn">spikepress</span>
 
 <span class="n">preprocessing</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">&quot;encoding&quot;</span><span class="p">:</span> <span class="s2">&quot;uniform_binary_or&quot;</span><span class="p">,</span> <span class="s2">&quot;window_start&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;window_end&quot;</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
-    <span class="s2">&quot;timesteps&quot;</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">&quot;shape_hwc&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">8</span><span class="p">],</span>
+    <span class="s2">"encoding"</span><span class="p">:</span> <span class="s2">"uniform_binary_or"</span><span class="p">,</span> <span class="s2">"window_start"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"window_end"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
+    <span class="s2">"timesteps"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"shape_hwc"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">8</span><span class="p">],</span>
 <span class="p">}</span>
 <span class="n">raw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">]],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
 <span class="n">encoded</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">encode_events</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">preprocessing</span><span class="p">)</span>

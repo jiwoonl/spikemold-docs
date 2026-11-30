@@ -393,19 +393,21 @@ Keep the matching <code class="docutils literal notranslate"><span class="pre">.
 checks the bundle and selects its compiler/runtime profile; compilation reads
 the files without opening or programming a board. For example:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">prepared</span><span class="p">,</span> <span class="n">report</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span>
-    <span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">(),</span> <span class="n">example</span><span class="p">,</span> <span class="n">bitstream</span><span class="o">=</span><span class="s2">&quot;bitstreams/pynq-z2/spikemold.bit&quot;</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">(),</span> <span class="n">example</span><span class="p">,</span> <span class="n">bitstream</span><span class="o">=</span><span class="s2">"bitstreams/pynq-z2/spikemold.bit"</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">compiled</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
-    <span class="n">prepared</span><span class="p">,</span> <span class="n">example</span><span class="p">,</span> <span class="n">bitstream</span><span class="o">=</span><span class="s2">&quot;bitstreams/pynq-z2/spikemold.bit&quot;</span><span class="p">,</span>
+    <span class="n">prepared</span><span class="p">,</span> <span class="n">example</span><span class="p">,</span> <span class="n">bitstream</span><span class="o">=</span><span class="s2">"bitstreams/pynq-z2/spikemold.bit"</span><span class="p">,</span>
 <span class="p">)</span>
 </pre></div>
 </div>
 <p>Explicit target identifiers remain available for CPU-only exercises and
 compatibility. <code class="docutils literal notranslate"><span class="pre">pynq-z2</span></code> selects the general v1 compiler contract;
 <code class="docutils literal notranslate"><span class="pre">pynq_z2_spikemold_compact_v1</span></code> selects the compact package contract.</p>
-<p>On PYNQ-Z2, connect with <code class="docutils literal notranslate"><span class="pre">unmeasured_inference=True</span></code>. Use <code class="docutils literal notranslate"><span class="pre">program=True</span></code>
-to load the overlay, or connect after loading it. See the
-<a class="reference internal" href="board.html"><span class="std std-doc">board walkthrough</span></a>.</p>
+<p>For <code class="docutils literal notranslate"><span class="pre">bitstreams/pynq-z2/spikemold.bit</span></code> (R114), pass
+<code class="docutils literal notranslate"><span class="pre">unmeasured_inference=True</span></code> to <code class="docutils literal notranslate"><span class="pre">connect</span></code>. For the v1 and compact v1 images,
+omit this option. To program the selected overlay, also pass <code class="docutils literal notranslate"><span class="pre">program=True</span></code>.
+With the default <code class="docutils literal notranslate"><span class="pre">program=False</span></code>, the matching overlay must already be loaded.
+See the <a class="reference internal" href="board.html"><span class="std std-doc">board walkthrough</span></a>.</p>
 </section>
 <section id="model-and-runtime-limits">
 <h2>Model and runtime limits<a class="headerlink" href="#model-and-runtime-limits" title="Link to this heading">#</a></h2>

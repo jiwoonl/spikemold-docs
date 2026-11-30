@@ -401,7 +401,7 @@ sidecar available on the workstation.</p>
 </section>
 <section id="before-training-memory-pressure">
 <h2>Before training: memory pressure<a class="headerlink" href="#before-training-memory-pressure" title="Link to this heading">#</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">report</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">preflight</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">example</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="s2">&quot;pynq-z2&quot;</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">report</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">preflight</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">example</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="s2">"pynq-z2"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">spikepress</span><span class="o">.</span><span class="n">format_preflight</span><span class="p">(</span><span class="n">report</span><span class="p">))</span>
 </pre></div>
 </div>
@@ -500,26 +500,31 @@ divided by spikes is not the intrinsic energy of a single spike or memory access
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">spikepress.energy</span><span class="w"> </span><span class="kn">import</span> <span class="n">predict_energy</span>
 
-<span class="n">calibration</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">&quot;qualified-energy-model.json&quot;</span><span class="p">))</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"new-energy-model.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="n">calibration</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"new-measurement.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="n">session</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)[</span><span class="s2">"sessions"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="n">window</span> <span class="o">=</span> <span class="n">session</span><span class="p">[</span><span class="s2">"per_input"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
 <span class="n">prediction</span> <span class="o">=</span> <span class="n">predict_energy</span><span class="p">(</span>
     <span class="n">calibration</span><span class="p">,</span>
-    <span class="n">binding</span><span class="o">=</span><span class="n">verified_run_binding</span><span class="p">,</span>  <span class="c1"># Independently verified current bit/model/evidence.</span>
-    <span class="n">effective_ac</span><span class="o">=</span><span class="n">logical_trace</span><span class="p">[</span><span class="s2">&quot;effective_ac&quot;</span><span class="p">],</span>
-    <span class="n">input_spikes</span><span class="o">=</span><span class="n">logical_trace</span><span class="p">[</span><span class="s2">&quot;input_spikes&quot;</span><span class="p">],</span>
+    <span class="n">binding</span><span class="o">=</span><span class="n">session</span><span class="p">[</span><span class="s2">"binding"</span><span class="p">],</span>
+    <span class="n">effective_ac</span><span class="o">=</span><span class="n">window</span><span class="p">[</span><span class="s2">"effective_ac"</span><span class="p">],</span>
+    <span class="n">input_spikes</span><span class="o">=</span><span class="n">window</span><span class="p">[</span><span class="s2">"input_spikes"</span><span class="p">],</span>
 <span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">prediction</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">prediction</span><span class="p">[</span><span class="s2">"status"</span><span class="p">],</span> <span class="n">prediction</span><span class="p">[</span><span class="s2">"board_compute_j_per_input"</span><span class="p">])</span>
 </pre></div>
 </div>
-<p>Use activity from the same input trace. Do not copy <code class="docutils literal notranslate"><span class="pre">calibration[&quot;binding&quot;]</span></code>
-into a different model’s request to bypass compatibility. The existing
-predictor is experimental and applies only to the same calibrated reference model and
-calibrated activity range. It exposes <code class="docutils literal notranslate"><span class="pre">board_compute_j_per_input</span></code> and
-<code class="docutils literal notranslate"><span class="pre">board_compute_j_per_input_spike</span></code>, while retaining <code class="docutils literal notranslate"><span class="pre">energy_j</span></code>. Missing/zero
-spike count leaves the spike-normalized field <code class="docutils literal notranslate"><span class="pre">None</span></code>. An incompatible model,
-invalid calibration or activity outside the fitted range returns <code class="docutils literal notranslate"><span class="pre">UNKNOWN_*</span></code>
-with null energy. Static preflight always labels energy and latency unknown.
-Synthetic coefficients test units and rejection behavior; they do not establish
-measured energy or a validated speed prediction.</p>
+<p>The example uses the first window and the verified model binding from the
+measurement report. For an in-range window, <code class="docutils literal notranslate"><span class="pre">board_compute_j_per_input</span></code>
+estimates whole-board joules during compute. A missing or zero spike count
+leaves <code class="docutils literal notranslate"><span class="pre">board_compute_j_per_input_spike</span></code> as <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<p>If the estimate is <code class="docutils literal notranslate"><span class="pre">None</span></code>, check its status:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">UNKNOWN_INCOMPATIBLE_MODEL_OR_ACTIVITY</span></code> — Check the model schema, session binding and nonnegative integer activity count.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">UNKNOWN_OUTSIDE_CALIBRATED_RANGE</span></code> — Compare the window’s activity with <code class="docutils literal notranslate"><span class="pre">effective_ac_range</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">UNKNOWN_INVALID_CALIBRATION</span></code> — Regenerate the fit from the verified sessions. Check the saved bounds, coefficients and validation record.</p></li>
+</ul>
 </section>
 <section id="gates-for-broader-simulation">
 <h2>Gates for broader simulation<a class="headerlink" href="#gates-for-broader-simulation" title="Link to this heading">#</a></h2>

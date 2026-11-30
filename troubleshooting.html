@@ -418,8 +418,8 @@ imports without accessing a board; it does not prove device readiness.</p>
 <tr class="row-odd"><td><p>Prepared input rejected after reload</p></td>
 <td><p>Call <code class="docutils literal notranslate"><span class="pre">board.prepare_input(inputs)</span></code> again after loading the model.</p></td>
 </tr>
-<tr class="row-even"><td><p>Measurement-enabled connection rejected</p></td>
-<td><p>For PYNQ-Z2 inference, check the <a class="reference internal" href="compatibility.html"><span class="std std-doc">profile</span></a> and set <code class="docutils literal notranslate"><span class="pre">unmeasured_inference=True</span></code>.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">connect</span></code> rejects the inference policy</p></td>
+<td><p>Set <code class="docutils literal notranslate"><span class="pre">unmeasured_inference=True</span></code> for R114. Omit it for <a class="reference internal" href="compatibility.html"><span class="std std-doc">v1 and compact v1</span></a>.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Prepared and ordinary latency differ</p></td>
 <td><p>Check whether the timer includes initial input packing. See <a class="reference internal" href="results.html#measurement-conditions"><span class="std std-ref">measurement conditions</span></a>.</p></td>

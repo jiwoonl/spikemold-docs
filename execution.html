@@ -449,10 +449,10 @@ python<span class="w"> </span>examples/snn_hybrid.py<span class="w"> </span>--ou
     <span class="n">allow_host_ops</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">program</span><span class="o">.</span><span class="n">report</span><span class="p">())</span>
-<span class="n">spikepress</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s2">&quot;model.spm&quot;</span><span class="p">)</span>
-<span class="n">program</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">&quot;model.spm&quot;</span><span class="p">)</span>
+<span class="n">spikepress</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s2">"model.spm"</span><span class="p">)</span>
+<span class="n">program</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"model.spm"</span><span class="p">)</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">program</span><span class="p">(</span><span class="n">example</span><span class="p">)</span>  <span class="c1"># host-only plan</span>
-<span class="n">output</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;output&quot;</span><span class="p">]</span>  <span class="c1"># NumPy float32, or float64 for an f64 plan</span>
+<span class="n">output</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"output"</span><span class="p">]</span>  <span class="c1"># NumPy float32, or float64 for an f64 plan</span>
 </pre></div>
 </div>
 <p>PyTorch handles authoring, capture and training. Deployment numerical kernels run in C; Python handles fixed graph scheduling, metadata and NumPy buffer passing. With <code class="docutils literal notranslate"><span class="pre">host_precision</span></code> omitted, float32/bool source selects f32 and float64 selects f64. Automatic mode rejects mixed float32/float64 graphs. Explicit <code class="docutils literal notranslate"><span class="pre">host_precision=&quot;float32&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;float64&quot;</span></code> converts to that precision; validate task accuracy against the original after conversion. float16/bfloat16 and integer model capture are rejected; binary bool input and safe binary counts are supported.</p>
@@ -492,7 +492,7 @@ python<span class="w"> </span>examples/snn_hybrid.py<span class="w"> </span>--ou
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># program is a float32 hybrid plan.</span>
 <span class="n">compact</span> <span class="o">=</span> <span class="n">program</span><span class="o">.</span><span class="n">quantize_dynamic</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">compact</span><span class="o">.</span><span class="n">report</span><span class="p">())</span>
-<span class="n">spikepress</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">compact</span><span class="p">,</span> <span class="s2">&quot;model-int8.spm&quot;</span><span class="p">)</span>
+<span class="n">spikepress</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">compact</span><span class="p">,</span> <span class="s2">"model-int8.spm"</span><span class="p">)</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">compact</span><span class="p">(</span><span class="n">example</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -531,22 +531,22 @@ python<span class="w"> </span>examples/snn_hybrid.py<span class="w"> </span>--ou
 <section id="recalculate-the-two-cpu-tables">
 <h3>Recalculate the two CPU tables<a class="headerlink" href="#recalculate-the-two-cpu-tables" title="Link to this heading">#</a></h3>
 <p>Download the <a class="reference download internal" download="" href="_downloads/e0acce42cafa722ce930d0b7c8683bd0/cpu-microbenchmark-records.json"><span class="xref download myst">CPU measurement records</span></a> and run the following command in the download directory. It reads the original samples, computes each median and speed ratio, and prints the recorded maximum error.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;PY&#39;</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'PY'</span>
 <span class="s">import json</span>
 <span class="s">from statistics import median</span>
 
-<span class="s">with open(&quot;cpu-microbenchmark-records.json&quot;) as f:</span>
+<span class="s">with open("cpu-microbenchmark-records.json") as f:</span>
 <span class="s">    records = json.load(f)</span>
-<span class="s">for case in records[&quot;recurrence&quot;][&quot;cases&quot;]:</span>
-<span class="s">    torch = median(case[&quot;torch_ms&quot;])</span>
-<span class="s">    native = median(case[&quot;native_ms&quot;])</span>
-<span class="s">    print(case[&quot;shape_btchw&quot;], f&quot;{torch:.4f} {native:.4f} {torch/native:.2f}x&quot;)</span>
-<span class="s">for case in records[&quot;linear&quot;][&quot;cases&quot;]:</span>
-<span class="s">    shape = case[&quot;shape&quot;]</span>
-<span class="s">    f32 = median(case[&quot;timing&quot;][&quot;f32&quot;][&quot;samples_us&quot;])</span>
-<span class="s">    i8 = median(case[&quot;timing&quot;][&quot;i8&quot;][&quot;samples_us&quot;])</span>
-<span class="s">    print((shape[&quot;rows&quot;], shape[&quot;input_features&quot;], shape[&quot;output_features&quot;]),</span>
-<span class="s">          f&quot;{f32:.2f} {i8:.2f} {case[&#39;i8_vs_torch_max_abs&#39;]:.5f}&quot;)</span>
+<span class="s">for case in records["recurrence"]["cases"]:</span>
+<span class="s">    torch = median(case["torch_ms"])</span>
+<span class="s">    native = median(case["native_ms"])</span>
+<span class="s">    print(case["shape_btchw"], f"{torch:.4f} {native:.4f} {torch/native:.2f}x")</span>
+<span class="s">for case in records["linear"]["cases"]:</span>
+<span class="s">    shape = case["shape"]</span>
+<span class="s">    f32 = median(case["timing"]["f32"]["samples_us"])</span>
+<span class="s">    i8 = median(case["timing"]["i8"]["samples_us"])</span>
+<span class="s">    print((shape["rows"], shape["input_features"], shape["output_features"]),</span>
+<span class="s">          f"{f32:.2f} {i8:.2f} {case['i8_vs_torch_max_abs']:.5f}")</span>
 <span class="s">PY</span>
 </pre></div>
 </div>
@@ -561,7 +561,7 @@ python<span class="w"> </span>examples/snn_hybrid.py<span class="w"> </span>--ou
 </section>
 <section id="installation-and-example">
 <h2>Installation and example<a class="headerlink" href="#installation-and-example" title="Link to this heading">#</a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s1">&#39;.[compiler]&#39;</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s1">'.[compiler]'</span>
 python<span class="w"> </span>examples/snn_hybrid.py<span class="w"> </span>--output<span class="w"> </span>build/snn-hybrid-demo
 </pre></div>
 </div>
@@ -583,7 +583,7 @@ a height-one 2D representation and preserves its kernel, stride, padding,
 neurons and flatten order. Existing operator restrictions still apply.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">compiled</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
     <span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">(),</span> <span class="n">example_input</span><span class="p">,</span>
-    <span class="n">bitstream</span><span class="o">=</span><span class="s2">&quot;spikemold.bit&quot;</span><span class="p">,</span>
+    <span class="n">bitstream</span><span class="o">=</span><span class="s2">"spikemold.bit"</span><span class="p">,</span>
 <span class="p">)</span>
 </pre></div>
 </div>

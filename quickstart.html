@@ -436,11 +436,11 @@ model’s temporal behavior. See <a class="reference internal" href="pytorch.htm
 compiler validation here because the following <code class="docutils literal notranslate"><span class="pre">compile</span></code> performs acceptance
 checks. The bitstream bundle selects the compiler profile and
 its temporal golden interface. Reading these files does not connect to a board.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bitstream</span> <span class="o">=</span> <span class="s2">&quot;bitstreams/pynq-z2/spikemold.bit&quot;</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bitstream</span> <span class="o">=</span> <span class="s2">"bitstreams/pynq-z2/spikemold.bit"</span>
 <span class="n">prepared</span><span class="p">,</span> <span class="n">report</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">bitstream</span><span class="o">=</span><span class="n">bitstream</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="k">assert</span> <span class="n">report</span><span class="p">[</span><span class="s2">&quot;compatibility&quot;</span><span class="p">][</span><span class="s2">&quot;status&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;NOT_RUN&quot;</span>
+<span class="k">assert</span> <span class="n">report</span><span class="p">[</span><span class="s2">"compatibility"</span><span class="p">][</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"NOT_RUN"</span>
 <span class="n">compiled</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">prepared</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">bitstream</span><span class="o">=</span><span class="n">bitstream</span><span class="p">)</span>
-<span class="k">assert</span> <span class="n">compiled</span><span class="o">.</span><span class="n">rejection_report</span><span class="p">[</span><span class="s2">&quot;accepted&quot;</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">True</span>
+<span class="k">assert</span> <span class="n">compiled</span><span class="o">.</span><span class="n">rejection_report</span><span class="p">[</span><span class="s2">"accepted"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">True</span>
 </pre></div>
 </div>
 <p>Use <a class="reference internal" href="preflight.html"><span class="std std-doc">preflight</span></a> before costly training and inspect the exact
@@ -460,12 +460,12 @@ fresh temporary directory.</p>
 <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span>
 <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">golden</span><span class="p">,</span> <span class="n">expected</span><span class="p">)</span>
 
-<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;spikepress-quickstart-&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">directory</span><span class="p">:</span>
-    <span class="n">artifact</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">compiled</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;model.spm&quot;</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">"spikepress-quickstart-"</span><span class="p">)</span> <span class="k">as</span> <span class="n">directory</span><span class="p">:</span>
+    <span class="n">artifact</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">compiled</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"model.spm"</span><span class="p">)</span>
     <span class="n">loaded</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">artifact</span><span class="p">)</span>
     <span class="k">assert</span> <span class="n">loaded</span> <span class="o">==</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">compiled</span><span class="o">.</span><span class="n">package</span><span class="p">))</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;CPU compile, package reload and integer golden: PASS&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"CPU compile, package reload and integer golden: PASS"</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>CPU compile, package reload and integer golden: PASS
