@@ -384,7 +384,7 @@ SpikePress. Use the CPU route for a machine without a supported GPU. PYNQ-Z2
 runs an exported package in a separate ARM environment.</p>
 <section id="create-the-workstation-environment">
 <h2>1. Create the workstation environment<a class="headerlink" href="#create-the-workstation-environment" title="Link to this heading">#</a></h2>
-<p>The commands below use Linux x86-64, Python 3.11, and a POSIX shell.
+<p>You need access to the SpikeMold source repository. The commands below use Linux x86-64, Python 3.11, and a POSIX shell.
 SpikePress requires Python 3.10 or later. Install a C compiler and the
 development headers for your Python version to build the native extensions.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/jiwoonl/SpikeMold.git
@@ -406,7 +406,7 @@ choose your OS, <strong>Pip</strong>, <strong>Python</strong>, and a CUDA build 
 NVIDIA driver. Run the generated command inside <code class="docutils literal notranslate"><span class="pre">.venv</span></code>.</p>
 <p>For example, the training guide was checked with PyTorch 2.10.0 and CUDA 13.0
 on an RTX 3080. Use this example command if your driver supports CUDA 13.0:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'torch==2.10.0'</span><span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu130
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;torch==2.10.0&#39;</span><span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu130
 </pre></div>
 </div>
 <p>The prebuilt wheel supplies the CUDA runtime libraries it needs. Install a
@@ -416,7 +416,7 @@ CUDA code from source.</p>
 <section id="cpu-only-workstation">
 <h3>CPU-only workstation<a class="headerlink" href="#cpu-only-workstation" title="Link to this heading">#</a></h3>
 <p>On Linux x86-64, install the CPU wheel:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'torch==2.10.0'</span><span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cpu
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;torch==2.10.0&#39;</span><span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cpu
 </pre></div>
 </div>
 <p>For another OS or GPU backend, use the PyTorch selector to find the
@@ -426,19 +426,19 @@ were checked on NVIDIA CUDA.</p>
 </section>
 <section id="install-and-verify-spikepress">
 <h2>3. Install and verify SpikePress<a class="headerlink" href="#install-and-verify-spikepress" title="Link to this heading">#</a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s1">'.[compiler]'</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s1">&#39;.[compiler]&#39;</span>
 python<span class="w"> </span>-m<span class="w"> </span>spikepress.cli<span class="w"> </span>doctor<span class="w"> </span>--require<span class="w"> </span>compile
 </pre></div>
 </div>
 <p>For the CUDA route, verify that PyTorch can allocate and execute on the GPU:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'PY'</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;PY&#39;</span>
 <span class="s">import torch</span>
 
-<span class="s">print("PyTorch:", torch.__version__, "| CUDA build:", torch.version.cuda)</span>
+<span class="s">print(&quot;PyTorch:&quot;, torch.__version__, &quot;| CUDA build:&quot;, torch.version.cuda)</span>
 <span class="s">if not torch.cuda.is_available():</span>
-<span class="s">    raise SystemExit("CUDA unavailable. Check the selected wheel, NVIDIA driver, and GPU visibility.")</span>
-<span class="s">print("GPU:", torch.cuda.get_device_name(0))</span>
-<span class="s">assert (torch.ones(1, device="cuda") + 1).item() == 2</span>
+<span class="s">    raise SystemExit(&quot;CUDA unavailable. Check the selected wheel, NVIDIA driver, and GPU visibility.&quot;)</span>
+<span class="s">print(&quot;GPU:&quot;, torch.cuda.get_device_name(0))</span>
+<span class="s">assert (torch.ones(1, device=&quot;cuda&quot;) + 1).item() == 2</span>
 <span class="s">PY</span>
 </pre></div>
 </div>
@@ -446,43 +446,30 @@ python<span class="w"> </span>-m<span class="w"> </span>spikepress.cli<span clas
 environment. If it prints a CUDA version but no device is available, check
 <code class="docutils literal notranslate"><span class="pre">nvidia-smi</span></code>, driver compatibility, and settings such as
 <code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code>. See <a class="reference internal" href="training.html#train-on-a-gpu"><span class="std std-ref">train on a GPU</span></a>
-for model and batch placement. Compilation and the integer golden example
-below use CPU tensors in the same environment.</p>
+for model and batch placement.</p>
 </section>
-<section id="check-the-native-examples">
-<h2>Check the native examples<a class="headerlink" href="#check-the-native-examples" title="Link to this heading">#</a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'from spikepress.backends.pynq import _native_runtime, _native_mmio; print("native imports OK")'</span>
-python<span class="w"> </span>tools/check_bitstream_bundle.py
-python<span class="w"> </span>examples/compile_model.py<span class="w"> </span>--output<span class="w"> </span>runs/first-compile
-python<span class="w"> </span>-m<span class="w"> </span>spikepress.cli<span class="w"> </span>inspect<span class="w"> </span>runs/first-compile/model.spm
+<section id="verify-the-deployment-files">
+<span id="check-the-native-examples"></span><h2>Verify the deployment files<a class="headerlink" href="#verify-the-deployment-files" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>tools/check_bitstream_bundle.py
 </pre></div>
 </div>
-<p>Choose a new output directory. The compile example prints <code class="docutils literal notranslate"><span class="pre">PASS_CPU_GOLDEN</span></code>
-and <code class="docutils literal notranslate"><span class="pre">hardware:</span> <span class="pre">NOT_CHECKED</span></code>. The image check reads files without opening a
-board. If native imports fail, check that a C compiler and the headers matching
-your Python are installed, then reinstall the package. Native extensions are
-optional at installation, but application encoding and C host execution need
-them. See <a class="reference internal" href="tutorials.html"><span class="std std-doc">runnable examples</span></a> for further checks.</p>
+<p>Look for <code class="docutils literal notranslate"><span class="pre">&quot;status&quot;:</span> <span class="pre">&quot;PASS&quot;</span></code>. This checks the bitstream, hardware description
+and profile on disk. Continue to <a class="reference internal" href="quickstart.html"><span class="std std-doc">Compile your first SNN</span></a> to
+create a package and compare its output on the CPU.</p>
+<p>For raw-event encoding and C host operators, also check the native extensions:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;from spikepress.backends.pynq import _native_runtime, _native_mmio; print(&quot;native imports OK&quot;)&#39;</span>
+</pre></div>
+</div>
+<p>If an import fails, install a C compiler and the development headers for your
+Python version, then reinstall SpikePress.</p>
 </section>
 <section id="board-inference">
 <h2>Board inference<a class="headerlink" href="#board-inference" title="Link to this heading">#</a></h2>
-<p>The board needs a compatible PYNQ-Z2 BSP/OS with PYNQ, Python 3.10+, NumPy,
-a C compiler and matching Python headers. Build the native extensions on ARM
-and ensure the board account has the device permissions required for MMIO and
-DMA. Installing this Python package does not create a PYNQ BSP or configure a
-board. PyTorch is not required to run an exported package.</p>
-<p>The matching <code class="docutils literal notranslate"><span class="pre">.bit</span></code>, <code class="docutils literal notranslate"><span class="pre">.hwh</span></code> and <code class="docutils literal notranslate"><span class="pre">.profile.json</span></code> are in
-<code class="docutils literal notranslate"><span class="pre">bitstreams/pynq-z2/</span></code> and arrive with an ordinary clone or pull. Follow the
-<a class="reference internal" href="board.html"><span class="std std-doc">board walkthrough</span></a> to install on the board, export and transfer an
-input, program the PYNQ-Z2 overlay, and compare the output. Programming and
-board operation require the applicable authorization. The runtime defaults
-to <code class="docutils literal notranslate"><span class="pre">program=False</span></code>; only omit programming when the matching overlay is
-already loaded.</p>
-<p>For an admitted resident or Count model, <code class="docutils literal notranslate"><span class="pre">board.prepare_input(inputs)</span></code> creates
-an owned snapshot for repeated calls. Each call still executes; reload, close
-or fault invalidates the handle. Other virtual and hybrid programs do not
-support it. See <a class="reference internal" href="compatibility.html"><span class="std std-doc">compatibility</span></a> for the image and measurement
-limits, and <a class="reference internal" href="recovery.html"><span class="std std-doc">runtime recovery</span></a> for faults.</p>
+<p>An exported package runs on PYNQ-Z2 with PYNQ, Python 3.10+, NumPy and the
+native extensions built on ARM. The board account needs MMIO and DMA access.
+The repository supplies the accelerator overlay. Install the PYNQ operating
+system separately. Follow <a class="reference internal" href="board.html"><span class="std std-doc">Deploy on PYNQ-Z2</span></a> to transfer a package,
+load the overlay and compare the result with the saved reference.</p>
 </section>
 </section>
 
@@ -540,7 +527,7 @@ limits, and <a class="reference internal" href="recovery.html"><span class="std 
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install-and-verify-spikepress">3. Install and verify SpikePress</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#check-the-native-examples">Check the native examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verify-the-deployment-files">Verify the deployment files</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#board-inference">Board inference</a></li>
 </ul>
   </nav></div>

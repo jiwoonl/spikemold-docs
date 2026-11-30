@@ -426,9 +426,9 @@ Record the commit and retain the matching image trio with the model.</p>
 <p>Set your board login and hostname. Transfer the files to a directory under
 that account’s home directory:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">BOARD_HOST</span><span class="o">=</span>your-board-user@your-board-hostname
-ssh<span class="w"> </span><span class="s2">"</span><span class="nv">$BOARD_HOST</span><span class="s2">"</span><span class="w"> </span><span class="s1">'mkdir -p spikepress-demo'</span>
+ssh<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BOARD_HOST</span><span class="s2">&quot;</span><span class="w"> </span><span class="s1">&#39;mkdir -p spikepress-demo&#39;</span>
 scp<span class="w"> </span>runs/board-model/model.spm<span class="w"> </span>runs/board-model/events.npy<span class="w"> </span>runs/board-model/golden.npy<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="s2">"</span><span class="nv">$BOARD_HOST</span><span class="s2">:spikepress-demo/"</span>
+<span class="w">  </span><span class="s2">&quot;</span><span class="nv">$BOARD_HOST</span><span class="s2">:spikepress-demo/&quot;</span>
 </pre></div>
 </div>
 <p>Clone or pull the same commit on the board to obtain the image, SDK source and
@@ -444,11 +444,11 @@ The path below is an example; check your board’s actual interpreter:</p>
 <span class="nb">cd</span><span class="w"> </span>SpikeMold
 <span class="c1"># Check out the same commit recorded during export if needed.</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">BOARD_PY</span><span class="o">=</span>/usr/local/share/pynq-venv/bin/python3
-<span class="s2">"</span><span class="nv">$BOARD_PY</span><span class="s2">"</span><span class="w"> </span>--version
-<span class="s2">"</span><span class="nv">$BOARD_PY</span><span class="s2">"</span><span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
-<span class="s2">"</span><span class="nv">$BOARD_PY</span><span class="s2">"</span><span class="w"> </span>-m<span class="w"> </span>spikepress.cli<span class="w"> </span>doctor<span class="w"> </span>--require<span class="w"> </span>runtime
-<span class="s2">"</span><span class="nv">$BOARD_PY</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span><span class="s1">'from spikepress.backends.pynq import _native_runtime, _native_mmio; print("native imports OK")'</span>
-<span class="s2">"</span><span class="nv">$BOARD_PY</span><span class="s2">"</span><span class="w"> </span>tools/check_bitstream_bundle.py
+<span class="s2">&quot;</span><span class="nv">$BOARD_PY</span><span class="s2">&quot;</span><span class="w"> </span>--version
+<span class="s2">&quot;</span><span class="nv">$BOARD_PY</span><span class="s2">&quot;</span><span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
+<span class="s2">&quot;</span><span class="nv">$BOARD_PY</span><span class="s2">&quot;</span><span class="w"> </span>-m<span class="w"> </span>spikepress.cli<span class="w"> </span>doctor<span class="w"> </span>--require<span class="w"> </span>runtime
+<span class="s2">&quot;</span><span class="nv">$BOARD_PY</span><span class="s2">&quot;</span><span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;from spikepress.backends.pynq import _native_runtime, _native_mmio; print(&quot;native imports OK&quot;)&#39;</span>
+<span class="s2">&quot;</span><span class="nv">$BOARD_PY</span><span class="s2">&quot;</span><span class="w"> </span>tools/check_bitstream_bundle.py
 </pre></div>
 </div>
 <p>Optional: <code class="docutils literal notranslate"><span class="pre">&quot;$BOARD_PY&quot;</span> <span class="pre">-m</span> <span class="pre">spikepress.selftest</span></code> checks native packing, decoding
@@ -459,13 +459,13 @@ physical MMIO, DMA or board execution.</p>
 <h2>4. Program and compare one output<a class="headerlink" href="#program-and-compare-one-output" title="Link to this heading">#</a></h2>
 <p>From the board checkout, point to the transferred files and use a new output
 path:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">BOARD_DEMO</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/spikepress-demo"</span>
-<span class="s2">"</span><span class="nv">$BOARD_PY</span><span class="s2">"</span><span class="w"> </span>examples/run_board.py<span class="w"> </span><span class="se">\</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">BOARD_DEMO</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/spikepress-demo&quot;</span>
+<span class="s2">&quot;</span><span class="nv">$BOARD_PY</span><span class="s2">&quot;</span><span class="w"> </span>examples/run_board.py<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--bitstream<span class="w"> </span>bitstreams/pynq-z2/spikemold.bit<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--model<span class="w"> </span><span class="s2">"</span><span class="nv">$BOARD_DEMO</span><span class="s2">/model.spm"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--inputs<span class="w"> </span><span class="s2">"</span><span class="nv">$BOARD_DEMO</span><span class="s2">/events.npy"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--golden<span class="w"> </span><span class="s2">"</span><span class="nv">$BOARD_DEMO</span><span class="s2">/golden.npy"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$BOARD_DEMO</span><span class="s2">/result.json"</span><span class="w"> </span>--program
+<span class="w">  </span>--model<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BOARD_DEMO</span><span class="s2">/model.spm&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--inputs<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BOARD_DEMO</span><span class="s2">/events.npy&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--golden<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BOARD_DEMO</span><span class="s2">/golden.npy&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BOARD_DEMO</span><span class="s2">/result.json&quot;</span><span class="w"> </span>--program
 </pre></div>
 </div>
 <p>On a compatible working board, expect <code class="docutils literal notranslate"><span class="pre">PASS_BOARD_GOLDEN</span></code> and
@@ -479,12 +479,12 @@ omit the flag. The helper uses <code class="docutils literal notranslate"><span 
 <h2>5. Reuse an input<a class="headerlink" href="#reuse-an-input" title="Link to this heading">#</a></h2>
 <p>After the first run has loaded the matching overlay, repeat with a new output
 and <code class="docutils literal notranslate"><span class="pre">--prepared</span></code>:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="s2">"</span><span class="nv">$BOARD_PY</span><span class="s2">"</span><span class="w"> </span>examples/run_board.py<span class="w"> </span><span class="se">\</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="s2">&quot;</span><span class="nv">$BOARD_PY</span><span class="s2">&quot;</span><span class="w"> </span>examples/run_board.py<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--bitstream<span class="w"> </span>bitstreams/pynq-z2/spikemold.bit<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--model<span class="w"> </span><span class="s2">"</span><span class="nv">$BOARD_DEMO</span><span class="s2">/model.spm"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--inputs<span class="w"> </span><span class="s2">"</span><span class="nv">$BOARD_DEMO</span><span class="s2">/events.npy"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--golden<span class="w"> </span><span class="s2">"</span><span class="nv">$BOARD_DEMO</span><span class="s2">/golden.npy"</span><span class="w"> </span>--prepared<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$BOARD_DEMO</span><span class="s2">/prepared-result.json"</span>
+<span class="w">  </span>--model<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BOARD_DEMO</span><span class="s2">/model.spm&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--inputs<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BOARD_DEMO</span><span class="s2">/events.npy&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--golden<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BOARD_DEMO</span><span class="s2">/golden.npy&quot;</span><span class="w"> </span>--prepared<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BOARD_DEMO</span><span class="s2">/prepared-result.json&quot;</span>
 </pre></div>
 </div>
 <p>For repeated calls in one session:</p>
@@ -493,10 +493,10 @@ and <code class="docutils literal notranslate"><span class="pre">--prepared</spa
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">spikepress</span>
 
-<span class="n">demo</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"spikepress-demo"</span>
-<span class="n">inputs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">demo</span> <span class="o">/</span> <span class="s2">"events.npy"</span><span class="p">,</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="k">with</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">bitstream</span><span class="o">=</span><span class="s2">"bitstreams/pynq-z2/spikemold.bit"</span><span class="p">,</span> <span class="n">unmeasured_inference</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">board</span><span class="p">:</span>
-    <span class="n">board</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">demo</span> <span class="o">/</span> <span class="s2">"model.spm"</span><span class="p">)</span>
+<span class="n">demo</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">&quot;spikepress-demo&quot;</span>
+<span class="n">inputs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">demo</span> <span class="o">/</span> <span class="s2">&quot;events.npy&quot;</span><span class="p">,</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">bitstream</span><span class="o">=</span><span class="s2">&quot;bitstreams/pynq-z2/spikemold.bit&quot;</span><span class="p">,</span> <span class="n">unmeasured_inference</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">board</span><span class="p">:</span>
+    <span class="n">board</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">demo</span> <span class="o">/</span> <span class="s2">&quot;model.spm&quot;</span><span class="p">)</span>
     <span class="n">handle</span> <span class="o">=</span> <span class="n">board</span><span class="o">.</span><span class="n">prepare_input</span><span class="p">(</span><span class="n">inputs</span><span class="p">)</span>
     <span class="n">first</span> <span class="o">=</span> <span class="n">board</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">handle</span><span class="p">)</span>
     <span class="n">second</span> <span class="o">=</span> <span class="n">board</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">handle</span><span class="p">)</span>

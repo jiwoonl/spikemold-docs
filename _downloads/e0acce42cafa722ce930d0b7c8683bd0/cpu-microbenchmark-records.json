@@ -1,0 +1,472 @@
+{
+  "description": "Recorded CPU microbenchmark measurements; no benchmark source files are included.",
+  "original_receipt_sha256": {
+    "recurrence_results.json": "f62cd5c824fe1f2c68f96f5e314e0370801c57e52484db640e3886298f333b60",
+    "linear_results.json": "1073cdada84862b9cf8fc26f62f221c3697222c93029bba5240fd881c9799295",
+    "linear_environment.json": "0e26433c4993b3984a762eb0884ed0e4c7004d6bf7f178b5ff238f0a2bdd3782"
+  },
+  "recurrence": {
+    "scope": "host CPU float32 integer-grid IF recurrence + first-order backward; no convolution, GPU or board",
+    "environment": {
+      "python": "3.12.12 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 20:16:04) [GCC 11.2.0]",
+      "torch": "2.9.1+cu130",
+      "numpy": "2.5.3",
+      "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+      "affinity": [
+        2
+      ],
+      "torch_threads": 1,
+      "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "CUDA_VISIBLE_DEVICES": ""
+    },
+    "sha256": {
+      "runtime/native/multistep_train.c": "464ed02d22bfbcebbe809c2d563d5ee8a7ac1a2dfff1db45bbb992ceab968c31",
+      "runtime/native/multistep_train.h": "9c5667fe63f7d9c74c71e805c031f678b70fb37ce9e22d710339552beddadc8a",
+      "src/spikepress/native_training.py": "c515f429d992e4fbc646ff09a1691120d9516d6e99ece5bfa539e5579dcc841b",
+      "src/spikepress/sparse_event_training.py": "a95825c43f498be7f55af3b7a4e26f5222b98a659738706430f013299d7a0829",
+      "benchmark.py": "405959ce8092c015e2158451ca26d156507717fde6bd00f4beba66dcf0a8bea4",
+      "bench.so": "5d231fd176560dd685596c01a9efc1211ebb37659a861d12a9722ceb0b20a78f"
+    },
+    "cases": [
+      {
+        "case": "tiny",
+        "shape_btchw": [
+          1,
+          4,
+          8,
+          4,
+          4
+        ],
+        "seed": 20261116,
+        "exact_spikes_and_final": true,
+        "max_abs_gradient_error_input_threshold_decay": [
+          0.0,
+          8.940696716308594e-07,
+          1.33514404296875e-05
+        ],
+        "warmup_pairs": 3,
+        "measured_pairs": 11,
+        "torch_ms": [
+          0.772768,
+          0.770417,
+          0.776408,
+          0.767128,
+          0.767978,
+          0.761388,
+          0.765177,
+          0.761477,
+          0.767738,
+          0.771338,
+          0.766707
+        ],
+        "native_ms": [
+          0.216313,
+          0.189572,
+          0.198772,
+          0.192232,
+          0.201432,
+          0.190732,
+          0.206212,
+          0.196372,
+          0.195492,
+          0.186092,
+          0.195922
+        ],
+        "torch_median_ms": 0.767738,
+        "native_median_ms": 0.195922,
+        "speedup_torch_over_native": 3.9185900511428016
+      },
+      {
+        "case": "small",
+        "shape_btchw": [
+          2,
+          16,
+          16,
+          8,
+          8
+        ],
+        "seed": 20261116,
+        "exact_spikes_and_final": true,
+        "max_abs_gradient_error_input_threshold_decay": [
+          0.0,
+          6.4849853515625e-05,
+          5.7220458984375e-06
+        ],
+        "warmup_pairs": 3,
+        "measured_pairs": 11,
+        "torch_ms": [
+          3.060041,
+          3.061372,
+          3.050541,
+          3.060981,
+          3.073651,
+          3.062491,
+          3.059321,
+          3.084671,
+          3.061341,
+          3.058301,
+          3.086431
+        ],
+        "native_ms": [
+          0.720167,
+          0.701127,
+          0.716597,
+          0.691457,
+          0.712927,
+          0.703957,
+          0.719147,
+          0.698208,
+          0.706607,
+          0.696887,
+          0.720487
+        ],
+        "torch_median_ms": 3.061341,
+        "native_median_ms": 0.706607,
+        "speedup_torch_over_native": 4.332452126854108
+      },
+      {
+        "case": "moderate",
+        "shape_btchw": [
+          2,
+          32,
+          32,
+          8,
+          8
+        ],
+        "seed": 20261116,
+        "exact_spikes_and_final": true,
+        "max_abs_gradient_error_input_threshold_decay": [
+          0.0,
+          8.0108642578125e-05,
+          0.00052642822265625
+        ],
+        "warmup_pairs": 3,
+        "measured_pairs": 11,
+        "torch_ms": [
+          6.757718,
+          6.758518,
+          6.780209,
+          6.747138,
+          6.91136,
+          6.758828,
+          6.817329,
+          6.826179,
+          6.732218,
+          6.772458,
+          6.767679
+        ],
+        "native_ms": [
+          2.310674,
+          2.299573,
+          2.302364,
+          2.285783,
+          2.308973,
+          2.295554,
+          2.313824,
+          2.297253,
+          2.319024,
+          2.284813,
+          2.308513
+        ],
+        "torch_median_ms": 6.767679,
+        "native_median_ms": 2.302364,
+        "speedup_torch_over_native": 2.9394478892130005
+      }
+    ]
+  },
+  "linear": {
+    "cases": [
+      {
+        "activation_and_scratch_bytes": {
+          "f32": 556,
+          "f64": 1112,
+          "i8": 684
+        },
+        "f32_vs_torch_max_abs": 8.940696716308594e-08,
+        "f64_vs_torch_max_abs": 5.241062850380729e-08,
+        "i8_vs_torch_max_abs": 0.005584612488746643,
+        "i8_vs_torch_mean_abs": 0.0019057909534736114,
+        "parameter_bytes": {
+          "f32": 5676,
+          "f64": 11352,
+          "i8": 1496
+        },
+        "runtime_implementation": "scalar",
+        "shape": {
+          "input_features": 128,
+          "output_features": 11,
+          "rows": 1
+        },
+        "timing": {
+          "f32": {
+            "median_us": 19.621,
+            "samples_us": [
+              18.371,
+              19.99,
+              22.68,
+              18.56,
+              19.961,
+              19.621,
+              21.15,
+              20.24,
+              18.68,
+              18.301,
+              19.35
+            ]
+          },
+          "f64": {
+            "median_us": 19.64,
+            "samples_us": [
+              19.42,
+              20.63,
+              19.481,
+              19.011,
+              27.57,
+              20.13,
+              18.72,
+              20.061,
+              20.211,
+              19.64,
+              19.37
+            ]
+          },
+          "i8": {
+            "median_us": 16.87,
+            "samples_us": [
+              17.84,
+              16.611,
+              16.46,
+              16.87,
+              16.33,
+              18.22,
+              17.381,
+              17.57,
+              16.41,
+              17.14,
+              16.381
+            ]
+          }
+        },
+        "type": "linear",
+        "weight_only_bytes": {
+          "f32": 5632,
+          "f64": 11264,
+          "i8": 1408
+        }
+      },
+      {
+        "activation_and_scratch_bytes": {
+          "f32": 16424,
+          "f64": 32848,
+          "i8": 20520
+        },
+        "f32_vs_torch_max_abs": 5.4836273193359375e-06,
+        "f64_vs_torch_max_abs": 2.4386409051002644e-06,
+        "i8_vs_torch_max_abs": 0.0924980640411377,
+        "i8_vs_torch_mean_abs": 0.03967688679695129,
+        "parameter_bytes": {
+          "f32": 163880,
+          "f64": 327760,
+          "i8": 41040
+        },
+        "runtime_implementation": "scalar",
+        "shape": {
+          "input_features": 4096,
+          "output_features": 10,
+          "rows": 1
+        },
+        "timing": {
+          "f32": {
+            "median_us": 66.402,
+            "samples_us": [
+              65.541,
+              67.302,
+              65.911,
+              65.442,
+              65.721,
+              66.402,
+              69.941,
+              74.911,
+              65.982,
+              67.961,
+              66.602
+            ]
+          },
+          "f64": {
+            "median_us": 69.871,
+            "samples_us": [
+              69.452,
+              69.871,
+              70.361,
+              68.751,
+              69.442,
+              73.891,
+              72.481,
+              70.602,
+              69.871,
+              69.221,
+              70.051
+            ]
+          },
+          "i8": {
+            "median_us": 66.491,
+            "samples_us": [
+              66.491,
+              65.771,
+              74.241,
+              66.231,
+              65.651,
+              67.391,
+              67.522,
+              68.211,
+              66.041,
+              66.771,
+              65.781
+            ]
+          }
+        },
+        "type": "linear",
+        "weight_only_bytes": {
+          "f32": 163840,
+          "f64": 327680,
+          "i8": 40960
+        }
+      },
+      {
+        "activation_and_scratch_bytes": {
+          "f32": 12288,
+          "f64": 24576,
+          "i8": 14336
+        },
+        "f32_vs_torch_max_abs": 1.3113021850585938e-06,
+        "f64_vs_torch_max_abs": 5.743152025061704e-07,
+        "i8_vs_torch_max_abs": 0.021370112895965576,
+        "i8_vs_torch_mean_abs": 0.00515938941089189,
+        "parameter_bytes": {
+          "f32": 131584,
+          "f64": 263168,
+          "i8": 33792
+        },
+        "runtime_implementation": "scalar",
+        "shape": {
+          "input_features": 256,
+          "output_features": 128,
+          "rows": 8
+        },
+        "timing": {
+          "f32": {
+            "median_us": 216.454,
+            "samples_us": [
+              212.614,
+              221.664,
+              224.074,
+              215.714,
+              216.534,
+              222.604,
+              212.674,
+              214.284,
+              212.214,
+              217.674,
+              216.454
+            ]
+          },
+          "f64": {
+            "median_us": 220.734,
+            "samples_us": [
+              220.734,
+              218.914,
+              216.525,
+              226.554,
+              221.454,
+              219.734,
+              220.234,
+              223.824,
+              215.984,
+              225.015,
+              252.535
+            ]
+          },
+          "i8": {
+            "median_us": 181.944,
+            "samples_us": [
+              179.494,
+              216.914,
+              179.383,
+              182.294,
+              273.465,
+              181.944,
+              179.444,
+              199.864,
+              178.673,
+              191.414,
+              181.273
+            ]
+          }
+        },
+        "type": "linear",
+        "weight_only_bytes": {
+          "f32": 131072,
+          "f64": 262144,
+          "i8": 32768
+        }
+      }
+    ],
+    "cpu": "x86_64",
+    "cpu_affinity": [
+      4
+    ],
+    "library_sha256": "a1aa28e6111c5f91d91e27ef30e72cafa0eabe3a3bd3c80554752c5cadf36a03",
+    "machine": "x86_64",
+    "order": "cyclic rotation across precisions, per case",
+    "quant_capabilities": {
+      "neon_available": false,
+      "neon_compiled": false
+    },
+    "repair_check": {
+      "conv": 200000000.0,
+      "linear": 200000000.0,
+      "reference_f64": 199999994.2399292,
+      "true_overflow_rejected": true
+    },
+    "samples": 11,
+    "scope": "CPU x86 single-thread operator calls; includes dynamic activation quantization and output allocation, excludes one-time weight quantization; not board or energy performance",
+    "seed": 20261116,
+    "source_sha256": {
+      "host_ops.c": "0a7f20ebbf71adfa574d16e2f3bdf3f38f6d31836455d7168e081f44195220cd",
+      "host_ops.h": "071f4126df4459b03ca37cb5f36af646667d9946d0d6383a7d3e85a46651b907",
+      "host_ops_f32.c": "bf2629ef8b3a75a155c6f2cd193fa4254179609dea0fc6fe44263e9a4bed0209",
+      "host_quant_i8.c": "b17c87a587277f16b60034353ef522352c2e8794d0475b79ba027349023a29d6",
+      "host_quant_i8.h": "4b617b83b11a8f0307591acc6af45546f93ebe853526b47cd0021824bfa643aa",
+      "host_quant_i8_neon.c": "b29101d559c085daeb0763f949cb3fc1a5bc5604c6cc269784e01ad1b0eb3b7a"
+    },
+    "torch_threads": 1,
+    "warmups": 3
+  },
+  "linear_environment": {
+    "claim": "x86 scalar C microbenchmarks, no ARM/board/energy claims",
+    "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "conditions": "CPU4 taskset, OMP/BLAS/MKL threads 1, guarded independent runs; 3 warmup + 11 cyclic-rotation samples; wrapper allocation and activation quantization included, one-time weight quantization excluded",
+    "cpu_model": "AMD Ryzen Threadripper 3960X 24-Core Processor",
+    "instruction_flags_present": {
+      "avx": true,
+      "avx2": true,
+      "avx512f": false,
+      "fma": true,
+      "neon": false,
+      "sse2": true
+    },
+    "machine": "x86_64",
+    "results_sha256": {
+      "conv-results.json": "7782b8caf920aa07f5d0c0d4a1c39e01aad654fdb7bc38553666db3f15fb9ad2",
+      "results.json": "1073cdada84862b9cf8fc26f62f221c3697222c93029bba5240fd881c9799295"
+    },
+    "script_sha256": {
+      "conv.py": "0bc5f5b8a5d7bb81d208af91387881266d4d31c913e1cfcac9a9ecbf75ca566d",
+      "run.py": "742b7e516657e73e2b2226b378db3d2c9d903dc92576a6fea594378c3afd60c6"
+    },
+    "wrapper_sha256": {
+      "src/spikepress/backends/pynq/native_host_ops.py": "e7387779dacea6b0b1e87ce8f265a880b824baff3888b34479f85adf9c8d5000",
+      "src/spikepress/backends/pynq/native_quant_i8.py": "d6b7ca132abb31d181edbabe8e115b804e949a5fe2fc2d8df901c2c16a75b1ad"
+    }
+  }
+}

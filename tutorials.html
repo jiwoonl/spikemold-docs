@@ -409,19 +409,8 @@ workflow demonstrations, not trained-model accuracy benchmarks.</p>
 </div>
 <section id="compile-a-nonzero-snn">
 <h2>Compile a nonzero SNN<a class="headerlink" href="#compile-a-nonzero-snn" title="Link to this heading">#</a></h2>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/compile_model.py<span class="w"> </span>--output<span class="w"> </span>runs/first-compile
-python<span class="w"> </span>-m<span class="w"> </span>spikepress.cli<span class="w"> </span>inspect<span class="w"> </span>runs/first-compile/model.spm
-python<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span>runs/first-compile/validation.json
-</pre></div>
-</div>
-<p>Expected: <code class="docutils literal notranslate"><span class="pre">status</span></code> is <code class="docutils literal notranslate"><span class="pre">PASS_CPU_GOLDEN</span></code>, <code class="docutils literal notranslate"><span class="pre">compiler_accepted</span></code> is true,
-<code class="docutils literal notranslate"><span class="pre">nonzero_output_spikes</span></code> is 1, input shape is <code class="docutils literal notranslate"><span class="pre">[1,2,8,8]</span></code>, and golden shape is
-<code class="docutils literal notranslate"><span class="pre">[2,1,4,8]</span></code>. The output contains a <code class="docutils literal notranslate"><span class="pre">.spm</span></code>, input/golden <code class="docutils literal notranslate"><span class="pre">.npy</span></code> files and the
-static/preparation/compiler reports. See the <a class="reference internal" href="quickstart.html"><span class="std std-doc">step-by-step explanation</span></a>.</p>
-<p>To export for PYNQ-Z2, add
-<code class="docutils literal notranslate"><span class="pre">--bitstream</span> <span class="pre">bitstreams/pynq-z2/spikemold.bit</span></code>. Its matching <code class="docutils literal notranslate"><span class="pre">.hwh</span></code> and
-<code class="docutils literal notranslate"><span class="pre">.profile.json</span></code> are already tracked beside it. This verifies/selects
-metadata on the workstation without accessing hardware. The default no-flag CPU exercise uses the existing software compact contract.</p>
+<p>Follow <a class="reference internal" href="quickstart.html"><span class="std std-doc">Compile your first SNN</span></a> for the command, the
+<code class="docutils literal notranslate"><span class="pre">PASS_CPU_GOLDEN</span></code> check and the saved PYNQ-Z2 package.</p>
 </section>
 <section id="train-inspect-and-resume">
 <h2>Train, inspect and resume<a class="headerlink" href="#train-inspect-and-resume" title="Link to this heading">#</a></h2>

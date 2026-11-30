@@ -45,7 +45,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Deployment" href="deployment-guide.html" />
-    <link rel="prev" title="Training and deployment at the selected hardware scale" href="scaling.html" />
+    <link rel="prev" title="Check whether a model fits" href="scaling.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="1.0.0rc1" />
@@ -318,7 +318,7 @@
 <li class="toctree-l1"><a class="reference internal" href="datasets.html">Prepare data for recipe training</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reports.html">Read a training log</a></li>
 <li class="toctree-l1"><a class="reference internal" href="execution.html">SNN training and C/PL deployment</a></li>
-<li class="toctree-l1"><a class="reference internal" href="scaling.html">Training and deployment at the selected hardware scale</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scaling.html">Check whether a model fits</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Memory, traffic, latency and energy estimates</a></li>
 </ul>
 </div>
@@ -401,7 +401,7 @@ sidecar available on the workstation.</p>
 </section>
 <section id="before-training-memory-pressure">
 <h2>Before training: memory pressure<a class="headerlink" href="#before-training-memory-pressure" title="Link to this heading">#</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">report</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">preflight</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">example</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="s2">"pynq-z2"</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">report</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">preflight</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">example</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="s2">&quot;pynq-z2&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">spikepress</span><span class="o">.</span><span class="n">format_preflight</span><span class="p">(</span><span class="n">report</span><span class="p">))</span>
 </pre></div>
 </div>
@@ -500,12 +500,12 @@ divided by spikes is not the intrinsic energy of a single spike or memory access
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">spikepress.energy</span><span class="w"> </span><span class="kn">import</span> <span class="n">predict_energy</span>
 
-<span class="n">calibration</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">"qualified-energy-model.json"</span><span class="p">))</span>
+<span class="n">calibration</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">&quot;qualified-energy-model.json&quot;</span><span class="p">))</span>
 <span class="n">prediction</span> <span class="o">=</span> <span class="n">predict_energy</span><span class="p">(</span>
     <span class="n">calibration</span><span class="p">,</span>
     <span class="n">binding</span><span class="o">=</span><span class="n">verified_run_binding</span><span class="p">,</span>  <span class="c1"># Independently verified current bit/model/evidence.</span>
-    <span class="n">effective_ac</span><span class="o">=</span><span class="n">logical_trace</span><span class="p">[</span><span class="s2">"effective_ac"</span><span class="p">],</span>
-    <span class="n">input_spikes</span><span class="o">=</span><span class="n">logical_trace</span><span class="p">[</span><span class="s2">"input_spikes"</span><span class="p">],</span>
+    <span class="n">effective_ac</span><span class="o">=</span><span class="n">logical_trace</span><span class="p">[</span><span class="s2">&quot;effective_ac&quot;</span><span class="p">],</span>
+    <span class="n">input_spikes</span><span class="o">=</span><span class="n">logical_trace</span><span class="p">[</span><span class="s2">&quot;input_spikes&quot;</span><span class="p">],</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">prediction</span><span class="p">)</span>
 </pre></div>
@@ -538,7 +538,7 @@ held-out model validation; new boards/clock/memory policies require new
 qualification. Do not use unqualified coefficients for automatic
 latency or energy optimization.</p></li>
 </ol>
-<p>The current compiler optimization plan is in <a class="reference internal" href="scaling.html"><span class="std std-doc">HW-scale workflow</span></a>.</p>
+<p>For model capacity and export, see the <a class="reference internal" href="scaling.html"><span class="std std-doc">HW-scale workflow</span></a>.</p>
 </section>
 </section>
 
@@ -558,7 +558,7 @@ latency or energy optimization.</p></li>
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Training and deployment at the selected hardware scale</p>
+        <p class="prev-next-title">Check whether a model fits</p>
       </div>
     </a>
     <a class="right-next"

@@ -444,8 +444,8 @@ API integration, not learned dataset accuracy.</p>
 <span class="c1"># Export only the supported backbone; the biased head is a host component.</span>
 <span class="n">prepared</span><span class="p">,</span> <span class="n">details</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">backbone</span><span class="o">.</span><span class="n">eval</span><span class="p">(),</span> <span class="n">inputs</span><span class="p">[:</span><span class="mi">1</span><span class="p">],</span> <span class="n">validate</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">compiled</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">prepared</span><span class="p">,</span> <span class="n">inputs</span><span class="p">[:</span><span class="mi">1</span><span class="p">])</span>
-<span class="k">assert</span> <span class="n">compiled</span><span class="o">.</span><span class="n">rejection_report</span><span class="p">[</span><span class="s2">"accepted"</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"PyTorch classifier update and backbone export: PASS"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">compiled</span><span class="o">.</span><span class="n">rejection_report</span><span class="p">[</span><span class="s2">&quot;accepted&quot;</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;PyTorch classifier update and backbone export: PASS&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>PyTorch classifier update and backbone export: PASS

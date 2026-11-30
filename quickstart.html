@@ -379,30 +379,22 @@
                   
   <section id="compile-your-first-snn">
 <h1>Compile your first SNN<a class="headerlink" href="#compile-your-first-snn" title="Link to this heading">#</a></h1>
-<p>This example runs entirely on a CPU. It creates a tiny native shift-LIF
-network with a nonzero binary input, compares PyTorch with an integer golden,
-and saves and reloads a deployment package. It does not connect to a board.</p>
-<p>Follow the <a class="reference internal" href="setup.html"><span class="std std-doc">workstation installation guide</span></a> to install PyTorch
-and SpikePress. Either the CUDA wheel or the CPU wheel can run this example.</p>
-<section id="run-the-complete-example-first">
-<h2>Run the complete example first<a class="headerlink" href="#run-the-complete-example-first" title="Link to this heading">#</a></h2>
-<p>After <a class="reference internal" href="setup.html"><span class="std std-doc">installation</span></a>, from the repository root:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/compile_model.py<span class="w"> </span>--output<span class="w"> </span>runs/first-compile
+<p>Compile a two-timestep spiking network for PYNQ-Z2 and verify its output on
+your workstation. The example runs on CPU with either PyTorch wheel.</p>
+<section id="run-the-example">
+<span id="run-the-complete-example-first"></span><h2>Run the example<a class="headerlink" href="#run-the-example" title="Link to this heading">#</a></h2>
+<p>After <a class="reference internal" href="setup.html"><span class="std std-doc">installation</span></a>, run these commands from the repository root.
+Choose an output directory that does not already exist.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/compile_model.py<span class="w"> </span>--bitstream<span class="w"> </span>bitstreams/pynq-z2/spikemold.bit<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>runs/first-compile
 python<span class="w"> </span>-m<span class="w"> </span>spikepress.cli<span class="w"> </span>inspect<span class="w"> </span>runs/first-compile/model.spm
-python<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span>runs/first-compile/validation.json
 </pre></div>
 </div>
-<p>The older <code class="docutils literal notranslate"><span class="pre">compile_model.py</span></code> example only printed a package hash; it now
-requires <code class="docutils literal notranslate"><span class="pre">--output</span></code> and saves inspectable files. Use a new output directory.
-The example prints these stable fields:</p>
-<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PASS_CPU_GOLDEN"</span><span class="p">,</span><span class="w"> </span><span class="nt">"input_shape"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">],</span><span class="w"> </span><span class="nt">"golden_shape_thwc"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">],</span><span class="w"> </span><span class="nt">"nonzero_output_spikes"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"compiler_accepted"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"hardware"</span><span class="p">:</span><span class="w"> </span><span class="s2">"NOT_CHECKED"</span><span class="p">}</span>
-</pre></div>
-</div>
-<p>It writes <code class="docutils literal notranslate"><span class="pre">model.spm</span></code>, <code class="docutils literal notranslate"><span class="pre">events.npy</span></code>, <code class="docutils literal notranslate"><span class="pre">golden.npy</span></code>, <code class="docutils literal notranslate"><span class="pre">preflight.json</span></code>,
-<code class="docutils literal notranslate"><span class="pre">preparation.json</span></code>, <code class="docutils literal notranslate"><span class="pre">compiler_report.json</span></code> and <code class="docutils literal notranslate"><span class="pre">validation.json</span></code>.
-<code class="docutils literal notranslate"><span class="pre">events.npy</span></code> is the nonzero binary input; <code class="docutils literal notranslate"><span class="pre">golden.npy</span></code> is the exact host integer
-output. Inspecting a package does not execute hardware. Below is the same
-model and export process, step by step.</p>
+<p>Look for <code class="docutils literal notranslate"><span class="pre">PASS_CPU_GOLDEN</span></code> in the first command’s output. PyTorch and the
+integer reference produced the same output spike, and the saved package
+reloaded successfully. The package is <code class="docutils literal notranslate"><span class="pre">runs/first-compile/model.spm</span></code>.
+Alongside it, <code class="docutils literal notranslate"><span class="pre">events.npy</span></code> stores the input, <code class="docutils literal notranslate"><span class="pre">golden.npy</span></code> stores the reference
+output, and <code class="docutils literal notranslate"><span class="pre">validation.json</span></code> records the comparison.</p>
 </section>
 <section id="author-a-temporal-model">
 <h2>1. Author a temporal model<a class="headerlink" href="#author-a-temporal-model" title="Link to this heading">#</a></h2>
@@ -444,11 +436,11 @@ model’s temporal behavior. See <a class="reference internal" href="pytorch.htm
 compiler validation here because the following <code class="docutils literal notranslate"><span class="pre">compile</span></code> performs acceptance
 checks. The bitstream bundle selects the compiler profile and
 its temporal golden interface. Reading these files does not connect to a board.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bitstream</span> <span class="o">=</span> <span class="s2">"bitstreams/pynq-z2/spikemold.bit"</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bitstream</span> <span class="o">=</span> <span class="s2">&quot;bitstreams/pynq-z2/spikemold.bit&quot;</span>
 <span class="n">prepared</span><span class="p">,</span> <span class="n">report</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">bitstream</span><span class="o">=</span><span class="n">bitstream</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="k">assert</span> <span class="n">report</span><span class="p">[</span><span class="s2">"compatibility"</span><span class="p">][</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"NOT_RUN"</span>
+<span class="k">assert</span> <span class="n">report</span><span class="p">[</span><span class="s2">&quot;compatibility&quot;</span><span class="p">][</span><span class="s2">&quot;status&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;NOT_RUN&quot;</span>
 <span class="n">compiled</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">prepared</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">bitstream</span><span class="o">=</span><span class="n">bitstream</span><span class="p">)</span>
-<span class="k">assert</span> <span class="n">compiled</span><span class="o">.</span><span class="n">rejection_report</span><span class="p">[</span><span class="s2">"accepted"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">True</span>
+<span class="k">assert</span> <span class="n">compiled</span><span class="o">.</span><span class="n">rejection_report</span><span class="p">[</span><span class="s2">&quot;accepted&quot;</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">True</span>
 </pre></div>
 </div>
 <p>Use <a class="reference internal" href="preflight.html"><span class="std std-doc">preflight</span></a> before costly training and inspect the exact
@@ -468,46 +460,25 @@ fresh temporary directory.</p>
 <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span>
 <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">golden</span><span class="p">,</span> <span class="n">expected</span><span class="p">)</span>
 
-<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">"spikepress-quickstart-"</span><span class="p">)</span> <span class="k">as</span> <span class="n">directory</span><span class="p">:</span>
-    <span class="n">artifact</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">compiled</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"model.spm"</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;spikepress-quickstart-&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">directory</span><span class="p">:</span>
+    <span class="n">artifact</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">compiled</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;model.spm&quot;</span><span class="p">)</span>
     <span class="n">loaded</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">artifact</span><span class="p">)</span>
     <span class="k">assert</span> <span class="n">loaded</span> <span class="o">==</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">compiled</span><span class="o">.</span><span class="n">package</span><span class="p">))</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"CPU compile, package reload and integer golden: PASS"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;CPU compile, package reload and integer golden: PASS&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>CPU compile, package reload and integer golden: PASS
 </pre></div>
 </div>
-<p>This establishes host agreement for this model and input. It is separate from
-RTL simulation or execution on an FPGA. When exporting your own model, save
-the package, matching input, golden, model configuration and source identities
-to a new persistent directory.</p>
 </section>
 <section id="train-or-deploy">
 <h2>4. Train or deploy<a class="headerlink" href="#train-or-deploy" title="Link to this heading">#</a></h2>
-<p>The verified bitstream, HWH and sidecar come with <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">clone</span></code>/<code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">pull</span></code> under
-<code class="docutils literal notranslate"><span class="pre">bitstreams/pynq-z2/</span></code>. Pass this same filename through preparation and
-compilation, then use the same repository revision on the board:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">prepared</span><span class="p">,</span> <span class="n">report</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span>
-    <span class="n">model</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">bitstream</span><span class="o">=</span><span class="s2">"bitstreams/pynq-z2/spikemold.bit"</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="n">compiled</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">prepared</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">bitstream</span><span class="o">=</span><span class="s2">"bitstreams/pynq-z2/spikemold.bit"</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>These deployment snippets use the included qualified bundle and run on CPU. The SDK selects the profiles from verified
-metadata, so ordinary deployment does not require an internal revision ID.</p>
-<p>For a small optimizer-loop demonstration from the source checkout:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/training_workflow.py<span class="w"> </span>--output<span class="w"> </span>/tmp/my-first-spikepress-run
-spikepress<span class="w"> </span>training-report<span class="w"> </span>/tmp/my-first-spikepress-run/training.jsonl
-</pre></div>
-</div>
-<p>The output directory must be new. This performs four synthetic CPU updates;
-it is an API demonstration rather than an accuracy benchmark. See
-<a class="reference internal" href="training.html"><span class="std std-doc">training</span></a> for checkpoints, resumption and execution controls.</p>
-<p>For hardware execution, first choose the <a class="reference internal" href="compatibility.html"><span class="std std-doc">matching image and profile</span></a>
-and follow <a class="reference internal" href="setup.html#board-inference"><span class="std std-ref">board installation</span></a>.
-Compile against the same profile you use on the board.</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="tutorials.html#train-inspect-and-resume"><span class="std std-ref">Train and resume</span></a> with the PyTorch example.</p></li>
+<li><p><a class="reference internal" href="board.html"><span class="std std-doc">Run on PYNQ-Z2</span></a> to compare a physical inference with the saved golden.
+Use the same repository revision and overlay as the export.</p></li>
+</ul>
 </section>
 </section>
 
@@ -558,7 +529,7 @@ Compile against the same profile you use on the board.</p>
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-the-complete-example-first">Run the complete example first</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-the-example">Run the example</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#author-a-temporal-model">1. Author a temporal model</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#prepare-and-compile">2. Prepare and compile</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-the-integer-golden-and-reload-the-package">3. Compare the integer golden and reload the package</a></li>

@@ -318,7 +318,7 @@
 <li class="toctree-l1"><a class="reference internal" href="datasets.html">Prepare data for recipe training</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reports.html">Read a training log</a></li>
 <li class="toctree-l1"><a class="reference internal" href="execution.html">SNN training and C/PL deployment</a></li>
-<li class="toctree-l1"><a class="reference internal" href="scaling.html">Training and deployment at the selected hardware scale</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scaling.html">Check whether a model fits</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cost.html">Memory, traffic, latency and energy estimates</a></li>
 </ul>
 </div>
@@ -429,9 +429,9 @@ or treat this example as surrogate-gradient training.</p>
 <p>Using the model and example input defined in the runnable script:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">program</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">compile_residual_add</span><span class="p">(</span>
     <span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">(),</span> <span class="n">example</span><span class="p">,</span>
-    <span class="n">bitstream</span><span class="o">=</span><span class="s2">"bitstreams/pynq-z2/spikemold.bit"</span><span class="p">,</span>
+    <span class="n">bitstream</span><span class="o">=</span><span class="s2">&quot;bitstreams/pynq-z2/spikemold.bit&quot;</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">spikepress</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s2">"new-residual-model.spm"</span><span class="p">)</span>
+<span class="n">spikepress</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s2">&quot;new-residual-model.spm&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>

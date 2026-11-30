@@ -424,7 +424,7 @@ PyTorch, then checks that an unsupported GELU graph is rejected. Expected:
 </div>
 <p>Compile this eval model with its fixed-shape input:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">program</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">(),</span> <span class="n">example</span><span class="p">,</span> <span class="n">allow_host_ops</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">output</span> <span class="o">=</span> <span class="n">program</span><span class="p">(</span><span class="n">example</span><span class="p">)[</span><span class="s2">"output"</span><span class="p">]</span>  <span class="c1"># This example is host-only.</span>
+<span class="n">output</span> <span class="o">=</span> <span class="n">program</span><span class="p">(</span><span class="n">example</span><span class="p">)[</span><span class="s2">&quot;output&quot;</span><span class="p">]</span>  <span class="c1"># This example is host-only.</span>
 </pre></div>
 </div>
 <p>A plan containing FPGA islands needs a compatible board to execute those
@@ -440,7 +440,7 @@ unsupported graph. Read its report rather than discarding warnings:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">try</span><span class="p">:</span>
     <span class="n">program</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">(),</span> <span class="n">example</span><span class="p">,</span> <span class="n">allow_host_ops</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">except</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">SpikePressCompileError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">rejection_report</span><span class="p">[</span><span class="s2">"issues"</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">rejection_report</span><span class="p">[</span><span class="s2">&quot;issues&quot;</span><span class="p">])</span>
     <span class="k">raise</span>
 </pre></div>
 </div>

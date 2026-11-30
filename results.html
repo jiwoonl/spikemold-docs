@@ -387,8 +387,8 @@
 <p>These are measured application results on PYNQ-Z2. They cover the complete
 ARM host + FPGA API path, including the selected native C classifier. They
 are not FPGA-only kernel benchmarks or measurements on arbitrary new inputs.
-Model, input, checkpoint and protocol hashes are retained in the
-<a class="reference external" href="https://github.com/jiwoonl/SpikeMold/blob/6e29c014cc79d698b71df71a76fa373802ab5998/benchmarks/results.json">machine-readable results</a>.</p>
+Model, input, checkpoint and protocol hashes are in the
+<a class="reference external" href="https://github.com/jiwoonl/SpikeMold/blob/6e29c014cc79d698b71df71a76fa373802ab5998/benchmarks/results.json">machine-readable results</a> (repository access required).</p>
 <section id="measurement-conditions">
 <h2>Measurement conditions<a class="headerlink" href="#measurement-conditions" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -540,7 +540,7 @@ checkpoint variants, not matched reproductions of published architectures.</p>
 </tbody>
 </table>
 </div>
-<p>Software accuracy comes from the selected checkpoint validation set or the stored exploratory run specified in <a class="reference external" href="https://github.com/jiwoonl/SpikeMold/blob/6e29c014cc79d698b71df71a76fa373802ab5998/benchmarks/results.json">the result data</a>. Gesture uses 216 validation samples and CIFAR uses 5,000. The legacy MobileNet and Speech CNN are ten-epoch exploratory checkpoints; their numbers describe those checkpoints. Full-dataset FPGA accuracy remains unmeasured.</p>
+<p>Software accuracy comes from the selected checkpoint validation set or stored exploratory run. Gesture uses 216 validation samples and CIFAR uses 5,000. The legacy MobileNet and Speech CNN are ten-epoch exploratory checkpoints; their numbers describe those checkpoints. Full-dataset FPGA accuracy remains unmeasured.</p>
 </section>
 <section id="same-model-comparison">
 <h2>Same-model comparison<a class="headerlink" href="#same-model-comparison" title="Link to this heading">#</a></h2>
@@ -580,12 +580,13 @@ checkpoint variants, not matched reproductions of published architectures.</p>
 </section>
 <section id="evidence-and-reproduction">
 <h2>Evidence and reproduction<a class="headerlink" href="#evidence-and-reproduction" title="Link to this heading">#</a></h2>
-<p>The retained model identities and measurements are recorded in the machine-readable results. Raw inputs and outputs require separately retained external assets.</p>
+<p>The result tables above are public. The <a class="reference external" href="https://github.com/jiwoonl/SpikeMold/blob/6e29c014cc79d698b71df71a76fa373802ab5998/benchmarks/results.json">benchmark record</a> requires
+repository access. Repeating a run also requires its checkpoint, input, classifier
+and timing protocol.</p>
 <p>The full trained checkpoints, datasets and historical runtime kit are not the
 small examples shipped with this SDK. Use the <a class="reference internal" href="tutorials.html"><span class="std std-doc">runnable example catalog</span></a>
 for a self-contained CPU workflow and the <a class="reference internal" href="board.html"><span class="std std-doc">board walkthrough</span></a> for
-a first board run. Replicating a performance row requires
-its exact external model/input/head/protocol assets. CPU recurrence and host
+a first board run. CPU recurrence and host
 INT8 microbenchmarks have their own conditions in <a class="reference internal" href="execution.html"><span class="std std-doc">execution</span></a>;
 they do not establish full-model or FPGA speedup.</p>
 </section>

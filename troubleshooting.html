@@ -390,42 +390,42 @@ imports without accessing a board; it does not prove device readiness.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Symptom</p></th>
-<th class="head"><p>Meaning and next action</p></th>
+<th class="head"><p>First action</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">doctor</span> <span class="pre">--require</span> <span class="pre">compile</span></code> fails</p></td>
-<td><p>Install a suitable PyTorch build and the compiler extra in the same Python environment. See <a class="reference internal" href="setup.html"><span class="std std-doc">installation</span></a>.</p></td>
+<td><p>Install PyTorch and the <a class="reference internal" href="setup.html"><span class="std std-doc">compiler extra</span></a> in the active environment.</p></td>
 </tr>
-<tr class="row-odd"><td><p>A required native symbol/module is missing</p></td>
-<td><p>Rebuild with a C compiler and Python headers for the actual runtime environment. C-required operations reject instead of silently running a Python numerical fallback.</p></td>
+<tr class="row-odd"><td><p>Native module or symbol missing</p></td>
+<td><p>Install matching Python headers and a C compiler, then rebuild on the target machine.</p></td>
 </tr>
-<tr class="row-even"><td><p>Preflight suggests pruning or tiling</p></td>
-<td><p>This is a candidate, not an applied transform or proof of fit. Inspect the exact compiler result; retrain and validate when model semantics change.</p></td>
+<tr class="row-even"><td><p>Preflight suggests tiling or pruning</p></td>
+<td><p>Compile the unchanged model first. See <a class="reference internal" href="scaling.html"><span class="std std-doc">model capacity</span></a> for the next step.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Compiler:</span> <span class="pre">NOT_RUN</span></code></p></td>
-<td><p>Preparation skipped validation. Run <code class="docutils literal notranslate"><span class="pre">compile</span></code> on the deployment model/example.</p></td>
+<td><p>Run <code class="docutils literal notranslate"><span class="pre">compile</span></code> on the prepared model and representative input.</p></td>
 </tr>
-<tr class="row-even"><td><p>Compiler rejects a node, geometry, decay or capacity</p></td>
-<td><p>Follow the report’s code/node/hint and the <a class="reference internal" href="support.html"><span class="std std-doc">support matrix</span></a>. Do not change the meaning of an unsupported model implicitly.</p></td>
+<tr class="row-even"><td><p>Compiler rejects a node</p></td>
+<td><p>Read its code and hint. Check the <a class="reference internal" href="support.html"><span class="std std-doc">operator</span></a> and <a class="reference internal" href="api/parameters.html"><span class="std std-doc">parameters</span></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p>A 4D input is ambiguous</p></td>
-<td><p>Supply explicit <code class="docutils literal notranslate"><span class="pre">B,T,C,H,W</span></code> for 2D or <code class="docutils literal notranslate"><span class="pre">B,T,C,L</span></code> for 1D. Transpose channels-last data explicitly before adding B.</p></td>
+<tr class="row-odd"><td><p>Ambiguous 4D input</p></td>
+<td><p>Specify <a class="reference internal" href="inputs.html"><span class="std std-doc">axis order</span></a> explicitly. Use <code class="docutils literal notranslate"><span class="pre">B,T,C,L</span></code> for 1D or <code class="docutils literal notranslate"><span class="pre">B,T,C,H,W</span></code> for 2D windows.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">save</span></code> refuses an existing file</p></td>
-<td><p>Use a new <code class="docutils literal notranslate"><span class="pre">.spm</span></code> path. Training/export does not update an old artifact in place.</p></td>
+<tr class="row-even"><td><p>Output path exists</p></td>
+<td><p>Choose a new package path or run directory.</p></td>
 </tr>
-<tr class="row-odd"><td><p>A prepared input is rejected after reload</p></td>
-<td><p>The handle belongs to its original Board/load. Prepare a new handle for the new model.</p></td>
+<tr class="row-odd"><td><p>Prepared input rejected after reload</p></td>
+<td><p>Call <code class="docutils literal notranslate"><span class="pre">board.prepare_input(inputs)</span></code> again after loading the model.</p></td>
 </tr>
-<tr class="row-even"><td><p>Measurement-enabled connection is rejected</p></td>
-<td><p>Use the exact admitted image/profile and explicit inference-only policy; see <a class="reference internal" href="compatibility.html"><span class="std std-doc">compatibility</span></a>. Do not disable profile checks.</p></td>
+<tr class="row-even"><td><p>Measurement-enabled connection rejected</p></td>
+<td><p>For PYNQ-Z2 inference, check the <a class="reference internal" href="compatibility.html"><span class="std std-doc">profile</span></a> and set <code class="docutils literal notranslate"><span class="pre">unmeasured_inference=True</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Latency differs between ordinary and prepared runs</p></td>
-<td><p>Prepared timing excludes first packing/seal. Retain clock, wait policy, input, head, warmups, samples and CPU time when comparing.</p></td>
+<tr class="row-odd"><td><p>Prepared and ordinary latency differ</p></td>
+<td><p>Check whether the timer includes initial input packing. See <a class="reference internal" href="results.html#measurement-conditions"><span class="std std-ref">measurement conditions</span></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p>J/input or J/spike is unknown</p></td>
-<td><p>Supply compatible activity and measured calibration evidence. Missing energy is not zero energy. See <a class="reference internal" href="cost.html"><span class="std std-doc">cost estimation</span></a>.</p></td>
+<tr class="row-even"><td><p>J/input or J/spike unavailable</p></td>
+<td><p>Check the activity counts and <a class="reference internal" href="cost.html"><span class="std std-doc">measured calibration</span></a> for the selected profile.</p></td>
 </tr>
 </tbody>
 </table>

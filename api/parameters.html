@@ -379,10 +379,22 @@
                   
   <section id="parameter-reference">
 <h1>Parameter reference<a class="headerlink" href="#parameter-reference" title="Link to this heading">#</a></h1>
-<p>This page summarizes the public controls used in the <a class="reference internal" href="../pytorch.html"><span class="std std-doc">PyTorch guide</span></a>, <a class="reference internal" href="compile.html"><span class="std std-doc">compilation API</span></a>, and <a class="reference internal" href="runtime.html"><span class="std std-doc">board runtime</span></a>. Constructor acceptance does not guarantee that a model fits a target: use <a class="reference internal" href="../preflight.html"><span class="std std-doc">preflight</span></a>, <code class="docutils literal notranslate"><span class="pre">check</span></code>, and <code class="docutils literal notranslate"><span class="pre">compile</span></code>, and inspect their reports. Shapes use batch B, timesteps T, channels C, length L, height H, and width W. Dimensions and strides are counts, not physical time units.</p>
+<p>Shape symbols are batch <code class="docutils literal notranslate"><span class="pre">B</span></code>, timesteps <code class="docutils literal notranslate"><span class="pre">T</span></code>, channels <code class="docutils literal notranslate"><span class="pre">C</span></code>, length <code class="docutils literal notranslate"><span class="pre">L</span></code>, height
+<code class="docutils literal notranslate"><span class="pre">H</span></code> and width <code class="docutils literal notranslate"><span class="pre">W</span></code>. Dimensions and strides are counts. Use
+<a class="reference internal" href="../preflight.html"><span class="std std-doc">preflight</span></a> to check capacity and <a class="reference internal" href="compile.html"><span class="std std-doc">compile</span></a> to
+verify a model and input against the target.</p>
 <section id="native-layers">
 <h2>Native layers<a class="headerlink" href="#native-layers" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">Conv1d</span></code>/<code class="docutils literal notranslate"><span class="pre">Conv2d</span></code> are reset-zero IF layers; <code class="docutils literal notranslate"><span class="pre">LIFConv1d</span></code>/<code class="docutils literal notranslate"><span class="pre">LIFConv2d</span></code> add retention. Their canonical names are <code class="docutils literal notranslate"><span class="pre">EventConvIF1d</span></code>/<code class="docutils literal notranslate"><span class="pre">EventConvIF2d</span></code> and <code class="docutils literal notranslate"><span class="pre">EventConvLIF1d</span></code>/<code class="docutils literal notranslate"><span class="pre">EventConvLIF2d</span></code>. <code class="docutils literal notranslate"><span class="pre">IFLinear</span></code> and <code class="docutils literal notranslate"><span class="pre">LIFLinear</span></code> are the corresponding unit-spatial layers. Inputs are B,C,L or B,T,C,L for 1D; B,C,H,W or B,T,C,H,W for 2D. Linear supports B,T,C or B,C,1,1 or B,T,C,1,1. T must match the preset. State starts at zero on each forward call, persists across timesteps in that call, and resets to zero on a spike; independent calls do not carry state.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Conv1d</span></code> and <code class="docutils literal notranslate"><span class="pre">Conv2d</span></code> apply reset-to-zero IF. Their LIF variants add retention.
+The canonical names are <code class="docutils literal notranslate"><span class="pre">EventConvIF1d</span></code>, <code class="docutils literal notranslate"><span class="pre">EventConvIF2d</span></code>, <code class="docutils literal notranslate"><span class="pre">EventConvLIF1d</span></code>
+and <code class="docutils literal notranslate"><span class="pre">EventConvLIF2d</span></code>. <code class="docutils literal notranslate"><span class="pre">IFLinear</span></code> and <code class="docutils literal notranslate"><span class="pre">LIFLinear</span></code> operate on features.</p>
+<ul class="simple">
+<li><p><strong>1D</strong> · <code class="docutils literal notranslate"><span class="pre">B,C,L</span></code> or <code class="docutils literal notranslate"><span class="pre">B,T,C,L</span></code></p></li>
+<li><p><strong>2D</strong> · <code class="docutils literal notranslate"><span class="pre">B,C,H,W</span></code> or <code class="docutils literal notranslate"><span class="pre">B,T,C,H,W</span></code></p></li>
+<li><p><strong>Linear</strong> · <code class="docutils literal notranslate"><span class="pre">B,T,C</span></code>, <code class="docutils literal notranslate"><span class="pre">B,C,1,1</span></code> or <code class="docutils literal notranslate"><span class="pre">B,T,C,1,1</span></code></p></li>
+</ul>
+<p>Match <code class="docutils literal notranslate"><span class="pre">T</span></code> to the preset. Membrane state starts at zero on each forward call,
+carries across its timesteps and resets to zero when the neuron spikes.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Parameter</p></th>
@@ -486,7 +498,12 @@
 </tbody>
 </table>
 </div>
-<p>The layer properties <code class="docutils literal notranslate"><span class="pre">compile_multistep=False</span></code> and <code class="docutils literal notranslate"><span class="pre">native_multistep=False</span></code> opt into optional training recurrence paths; <code class="docutils literal notranslate"><span class="pre">collect_activity=True</span></code> controls activity telemetry used by regularizers. Set them to booleans on the layer; inspect <code class="docutils literal notranslate"><span class="pre">execution_report</span></code> for the path actually used. These are execution choices, not guarantees of speed or hardware deployment.</p>
+<p>Both recurrence options default to <code class="docutils literal notranslate"><span class="pre">False</span></code>. Set <code class="docutils literal notranslate"><span class="pre">native_multistep=True</span></code> to
+request C recurrence on CPU or <code class="docutils literal notranslate"><span class="pre">compile_multistep=True</span></code> to request compiled
+recurrence on CUDA. For integer-aligned sequences, both paths require a
+static bound that rules out saturation. Inspect <code class="docutils literal notranslate"><span class="pre">layer.execution_report</span></code>
+after the forward pass to see which path ran.</p>
+<p><code class="docutils literal notranslate"><span class="pre">collect_activity=True</span></code> enables the telemetry used by activity regularizers.</p>
 </section>
 </section>
 <section id="preparation-and-compilation">
@@ -561,7 +578,8 @@
 </section>
 <section id="optional-host-operations">
 <h3>Optional host operations<a class="headerlink" href="#optional-host-operations" title="Link to this heading">#</a></h3>
-<p>The following options are shared by <code class="docutils literal notranslate"><span class="pre">prepare</span></code>, <code class="docutils literal notranslate"><span class="pre">check</span></code>, and <code class="docutils literal notranslate"><span class="pre">compile</span></code>:</p>
+<p>Use these options with <code class="docutils literal notranslate"><span class="pre">prepare</span></code>, <code class="docutils literal notranslate"><span class="pre">check</span></code>, and <code class="docutils literal notranslate"><span class="pre">compile</span></code>. Hybrid graphs require
+exact decay, <code class="docutils literal notranslate"><span class="pre">result_mode=&quot;events&quot;</span></code> and automatic stage grouping.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Parameter</p></th>
@@ -572,23 +590,24 @@
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">allow_host_ops</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
-<td><p>Explicitly permits supported C host operations and PL islands. Hybrid compilation requires exact event semantics, <code class="docutils literal notranslate"><span class="pre">result_mode=&quot;events&quot;</span></code>, and automatic grouping; decay adaptation and explicit groups conflict.</p></td>
+<td><p>Permits supported C host operations and PL islands.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">host_precision</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
-<td><p>With host ops, <code class="docutils literal notranslate"><span class="pre">&quot;float32&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;float64&quot;</span></code>; inferred as float64 for a float64 example, otherwise float32. Explicit selection is needed for mixed source precision. Host precision does not alter the PL INT4/INT16 numeric grid.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;float32&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;float64&quot;</span></code>; inferred as float64 for a float64 example, otherwise float32. Select explicitly for mixed source precision; PL remains INT4/INT16.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">input_domain</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
-<td><p>With host ops, <code class="docutils literal notranslate"><span class="pre">&quot;binary&quot;</span></code> or the selected host precision string. Inferred as binary for bool examples or direct native ingress, otherwise host precision. Binary means 0/1 inputs.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;binary&quot;</span></code> (0/1) or the selected host precision; inferred as binary for bool examples or direct native ingress, otherwise host precision.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_workspace_bytes</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">67108864</span></code></p></td>
-<td><p>Hybrid peak live-tensor + parameter + INT8 scratch budget in bytes, integer 1 through 67,108,864. Excludes JSON, PL images, DMA and separately bounded kernel scratch; not total process/board memory.</p></td>
+<td><p>Hybrid peak live-tensor, parameter and INT8 scratch budget: 1–67,108,864 bytes.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>The workspace budget excludes JSON, PL images, DMA and separately bounded kernel scratch.</p>
 <p><code class="docutils literal notranslate"><span class="pre">host_precision</span></code> and <code class="docutils literal notranslate"><span class="pre">input_domain</span></code> require <code class="docutils literal notranslate"><span class="pre">allow_host_ops=True</span></code>. The hybrid path expects a fixed-shape float32, float64 or bool example and an eval-mode model. Actual supported operators and boundaries remain subject to compiler admission.</p>
 </section>
 <section id="weight-storage">
@@ -620,11 +639,11 @@ Matching shapes alone does not qualify a pretrained float model’s conversion.<
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">program</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
-<td><p>Explicitly request programming the image when true. Supplying a bitstream path alone does not program it; CLI <code class="docutils literal notranslate"><span class="pre">--program</span></code> is likewise an explicit action.</p></td>
+<td><p>Load the overlay when <code class="docutils literal notranslate"><span class="pre">True</span></code>. The CLI equivalent is <code class="docutils literal notranslate"><span class="pre">--program</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">transport</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
-<td><p>Optional existing transport; cannot be combined with <code class="docutils literal notranslate"><span class="pre">bitstream</span></code> or <code class="docutils literal notranslate"><span class="pre">program=True</span></code>. Configure its wait policy on the transport itself.</p></td>
+<td><p>Existing transport. Omit <code class="docutils literal notranslate"><span class="pre">bitstream</span></code> and keep <code class="docutils literal notranslate"><span class="pre">program=False</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">native_library</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
@@ -636,11 +655,11 @@ Matching shapes alone does not qualify a pretrained float model’s conversion.<
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">wait_policy</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;latency&quot;</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;latency&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;balanced&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;interrupt&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>; affects waiting behavior, not a speed or energy guarantee. A supplied transport requires the default here.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;latency&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;balanced&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;interrupt&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>; with a supplied transport, leave the default and set the policy on that transport.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">session_cookie_path</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
-<td><p>Reserved; no currently accepted public connection policy permits a non-None path.</p></td>
+<td><p>Reserved. Leave as <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unmeasured_inference</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
@@ -667,7 +686,7 @@ It does not convert an arbitrary training model or program an FPGA.</p>
 </section>
 <section id="training-progress">
 <h2>Training progress<a class="headerlink" href="#training-progress" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../reports.html"><span class="std std-doc">Training reports</span></a> explain log interpretation and limits. <code class="docutils literal notranslate"><span class="pre">TrainingMonitor</span></code> is opt-in and reports caller-supplied values; it does not compute training statistics or prove completion.</p>
+<p><a class="reference internal" href="../reports.html"><span class="std std-doc">Training reports</span></a> explain log interpretation and limits. <code class="docutils literal notranslate"><span class="pre">TrainingMonitor</span></code> is opt-in and reports caller-supplied values; it does not compute training statistics or prove completion. Epoch and step values are nonnegative integers; emitted metrics are finite numeric scalars. The first observed step of each epoch and the final step are also emitted.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Call and parameter</p></th>
@@ -678,7 +697,7 @@ It does not convert an arbitrary training model or program an FPGA.</p>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TrainingMonitor(every=...)</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">50</span></code></p></td>
-<td><p>Positive integer step interval. The first observed step of each epoch and the final step are also emitted.</p></td>
+<td><p>Positive integer step interval.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stream</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
@@ -690,11 +709,11 @@ It does not convert an arbitrary training model or program an FPGA.</p>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">update(epoch,</span> <span class="pre">step,</span> <span class="pre">total_steps=None,</span> <span class="pre">**metrics)</span></code></p></td>
 <td><p>required <code class="docutils literal notranslate"><span class="pre">epoch</span></code>, <code class="docutils literal notranslate"><span class="pre">step</span></code></p></td>
-<td><p>Nonnegative integer epoch and step; optional positive integer <code class="docutils literal notranslate"><span class="pre">total_steps</span></code> must be at least step. Named metrics must be finite numeric scalars when emitted; skipped steps do not inspect metrics. Returns whether it emitted a snapshot.</p></td>
+<td><p>Optional positive integer <code class="docutils literal notranslate"><span class="pre">total_steps</span></code> must be at least step. Skipped steps do not inspect metrics; returns whether a snapshot was emitted.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">summary(*,</span> <span class="pre">epoch,</span> <span class="pre">**metrics)</span></code></p></td>
 <td><p>required <code class="docutils literal notranslate"><span class="pre">epoch</span></code></p></td>
-<td><p>Nonnegative integer epoch and caller-computed finite scalar metrics; no averaging is performed.</p></td>
+<td><p>Records caller-computed metrics without averaging.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">phase(name)</span></code></p></td>
 <td><p>required</p></td>
@@ -714,7 +733,7 @@ It does not convert an arbitrary training model or program an FPGA.</p>
 </section>
 <section id="host-readout">
 <h2>Host readout<a class="headerlink" href="#host-readout" title="Link to this heading">#</a></h2>
-<p>The functions below consume <code class="docutils literal notranslate"><span class="pre">output</span></code>, a sequence of terminal spike records or a result mapping. The caller supplies model metadata, including silent channels; see <a class="reference internal" href="../readout.html"><span class="std std-doc">host classification</span></a>. A channel-count result has no temporal records, so <code class="docutils literal notranslate"><span class="pre">first_spike</span></code> rejects it. The other supported reductions follow the count payload’s own denominator where applicable.</p>
+<p>The functions below consume <code class="docutils literal notranslate"><span class="pre">output</span></code>, a sequence of terminal spike records or a result mapping. The caller supplies model metadata, including silent channels; see <a class="reference internal" href="../readout.html"><span class="std std-doc">host classification</span></a>. For record reduction, <code class="docutils literal notranslate"><span class="pre">channels</span></code> is 1–1024 and <code class="docutils literal notranslate"><span class="pre">timesteps</span></code> is 1–64. A channel-count result has no temporal records, so <code class="docutils literal notranslate"><span class="pre">first_spike</span></code> rejects it. Other reductions follow the count payload’s own denominator where applicable.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Call and parameter</p></th>
@@ -725,7 +744,7 @@ It does not convert an arbitrary training model or program an FPGA.</p>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">spike_count(output,</span> <span class="pre">*,</span> <span class="pre">channels,</span> <span class="pre">timesteps)</span></code></p></td>
 <td><p>required</p></td>
-<td><p>Per-channel count over the window. For record reduction, <code class="docutils literal notranslate"><span class="pre">channels</span></code> is 1–1024 and <code class="docutils literal notranslate"><span class="pre">timesteps</span></code> is 1–64.</p></td>
+<td><p>Per-channel count over the window.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">spike_rate(output,</span> <span class="pre">*,</span> <span class="pre">channels,</span> <span class="pre">timesteps)</span></code></p></td>
 <td><p>required</p></td>
@@ -733,7 +752,7 @@ It does not convert an arbitrary training model or program an FPGA.</p>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">first_spike(output,</span> <span class="pre">*,</span> <span class="pre">channels,</span> <span class="pre">timesteps)</span></code></p></td>
 <td><p>required</p></td>
-<td><p>Earliest timestep per channel, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if silent; record path has the same bounds above.</p></td>
+<td><p>Earliest timestep per channel, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if silent.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">population_count(output,</span> <span class="pre">*,</span> <span class="pre">classes,</span> <span class="pre">timesteps)</span></code></p></td>
 <td><p>required</p></td>
@@ -779,6 +798,7 @@ It does not convert an arbitrary training model or program an FPGA.</p>
 </table>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">export_deployment(artifact,</span> <span class="pre">destination,</span> <span class="pre">*,</span> <span class="pre">head_weight,</span> <span class="pre">head_bias,</span> <span class="pre">labels,</span> <span class="pre">preprocessing,</span> <span class="pre">reduction=&quot;mean&quot;,</span> <span class="pre">time_bins=None,</span> <span class="pre">grid=None,</span> <span class="pre">temporal_weights=None)</span></code> writes a new application directory. <code class="docutils literal notranslate"><span class="pre">artifact</span></code> is an existing compatible <code class="docutils literal notranslate"><span class="pre">.spm</span></code> path and <code class="docutils literal notranslate"><span class="pre">destination</span></code> must not exist. Application export accepts v12 binary event packages with terminal spike records. <code class="docutils literal notranslate"><span class="pre">head_weight</span></code> is a finite numeric [classes,features] matrix, <code class="docutils literal notranslate"><span class="pre">head_bias</span></code> a finite [classes] vector, and <code class="docutils literal notranslate"><span class="pre">labels</span></code> a list or tuple of distinct nonempty strings, one per class. The head is stored as float64. <code class="docutils literal notranslate"><span class="pre">preprocessing</span></code> is the mapping above and must match the artifact input.</p>
+<p>Supply only the parameters required for the chosen reduction. Mean, count and temporal heads use C features.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Reduction option</p></th>
@@ -793,15 +813,15 @@ It does not convert an arbitrary training model or program an FPGA.</p>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">time_bins</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
-<td><p>Required for flatten: integer 1–T. Must be omitted for other modes.</p></td>
+<td><p>Flatten only. Integer 1–T.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grid</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
-<td><p>Required for flatten: [height,width] positive integers no larger than terminal H,W. Must be omitted for other modes. Flatten feature width is time_bins×C×grid height×grid width; other modes use C.</p></td>
+<td><p>Flatten only. Positive [height,width] within terminal H,W. Feature width is time_bins×C×grid height×grid width.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">temporal_weights</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
-<td><p>Required for temporal: finite nonnegative length-T vector whose sum differs from 1 by at most 1e-5. Must be omitted for other modes.</p></td>
+<td><p>Temporal only. T finite nonnegative weights, sum within 1e-5 of 1.</p></td>
 </tr>
 </tbody>
 </table>
