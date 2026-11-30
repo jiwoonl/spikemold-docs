@@ -388,16 +388,13 @@ and runtime input must describe the same model window.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>2D event input and dense board output</p></td>
+<tr class="row-even"><td><p>2D event input</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">B,T,C,H,W</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>1D event input</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">B,T,C,L</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Integer golden</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">T,H,W,C</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>Raw events</p></td>
+<tr class="row-even"><td><p>Raw events</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">N,4</span></code> as <code class="docutils literal notranslate"><span class="pre">[time,y,x,channel]</span></code></p></td>
 </tr>
 </tbody>
@@ -422,6 +419,63 @@ declare their accepted timestep count, up to 64.</p>
 <code class="docutils literal notranslate"><span class="pre">array.transpose(0,3,1,2)[None,...]</span></code> to obtain <code class="docutils literal notranslate"><span class="pre">B,T,C,H,W</span></code>. An unbatched 4D
 array can be ambiguous; do not rely on automatic layout guessing. Check the
 saved package’s input contract with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">spikepress.cli</span> <span class="pre">inspect</span> <span class="pre">model.spm</span></code>.</p>
+</section>
+<section id="golden-files-and-dense-outputs">
+<h2>Golden files and dense outputs<a class="headerlink" href="#golden-files-and-dense-outputs" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Producer</p></th>
+<th class="head"><p>Output</p></th>
+<th class="head"><p>Layout</p></th>
+<th class="head"><p>Consumer</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Quickstart (<code class="docutils literal notranslate"><span class="pre">compile_model.py</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">golden.npy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">T,H,W,C</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">run_board.py</span> <span class="pre">--golden</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Two-stage QAT recipe</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">golden.npy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1,T,C,H,W</span></code></p></td>
+<td><p>Offline <code class="docutils literal notranslate"><span class="pre">qualify_model.py</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Legacy pilot</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">probe_golden.npy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1,T,C,H,W</span></code></p></td>
+<td><p>Comparison with the saved <code class="docutils literal notranslate"><span class="pre">probe.npy</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">board.run_dense(...)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">result[&quot;events&quot;]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1,T,C,H,W</span></code></p></td>
+<td><p>NumPy comparisons</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Both recipe formats keep the height axis for 1D models (<code class="docutils literal notranslate"><span class="pre">H=1</span></code>).</p>
+<section id="convert-a-recipe-golden-for-the-board-helper">
+<h3>Convert a recipe golden for the board helper<a class="headerlink" href="#convert-a-recipe-golden-for-the-board-helper" title="Link to this heading">#</a></h3>
+<p>Use this conversion only for the same backbone and input window. First verify
+that the image-bound export produces the same golden as the recipe. The board
+helper accepts a single resident v12 binary-event package. See the
+<a class="reference internal" href="models.html#export-a-trained-backbone-for-pynq-z2"><span class="std std-ref">recipe export instructions</span></a>.</p>
+<p>From the two-stage recipe output directory, write a new file for the board:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;PYTHON&#39;</span>
+<span class="s">import numpy as np</span>
+
+<span class="s">golden = np.load(&quot;golden.npy&quot;, allow_pickle=False)  # B,T,C,H,W</span>
+<span class="s">if golden.ndim != 5 or golden.shape[0] != 1:</span>
+<span class="s">    raise ValueError(&quot;expected one B,T,C,H,W recipe window&quot;)</span>
+<span class="s">with open(&quot;golden-thwc.npy&quot;, &quot;xb&quot;) as output:</span>
+<span class="s">    np.save(output, golden[0].transpose(0, 2, 3, 1), allow_pickle=False)</span>
+<span class="s">PYTHON</span>
+</pre></div>
+</div>
+<p>Pass <code class="docutils literal notranslate"><span class="pre">golden-thwc.npy</span></code> to <code class="docutils literal notranslate"><span class="pre">run_board.py</span> <span class="pre">--golden</span></code>. Keep the original
+<code class="docutils literal notranslate"><span class="pre">golden.npy</span></code> for the recipe verifier.</p>
+</section>
 </section>
 <section id="encode-raw-events-explicitly">
 <h2>Encode raw events explicitly<a class="headerlink" href="#encode-raw-events-explicitly" title="Link to this heading">#</a></h2>
@@ -512,6 +566,10 @@ previous prediction. Each run transfers and executes again. See
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#create-and-save-one-event-window">Create and save one event window</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#golden-files-and-dense-outputs">Golden files and dense outputs</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#convert-a-recipe-golden-for-the-board-helper">Convert a recipe golden for the board helper</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#encode-raw-events-explicitly">Encode raw events explicitly</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-a-result-means">What a result means</a></li>
 </ul>

@@ -502,22 +502,91 @@ one-time terminal QAT workflow.</p>
 <p>This checks widths and T for MobileNet and speech CNN. Rejected candidates retain their
 compiler reason; no synthetic accuracy, cycles or energy are added to the
 report. Runtime capacity checks still apply after training changes sparsity.</p>
-<p>Verify a saved two-stage export offline, then manually qualify the same bound
-assets when the board is available:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>examples/qualify_model.py<span class="w"> </span>/path/to/run
-python<span class="w"> </span>examples/qualify_model.py<span class="w"> </span>/path/to/run<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--bitstream<span class="w"> </span>/path/to/spikemold.bit<span class="w"> </span>--program<span class="w"> </span>--windows<span class="w"> </span><span class="m">10</span><span class="w"> </span>--wait-policy<span class="w"> </span>auto
+<section id="verify-a-saved-recipe-offline">
+<h3>Verify a saved recipe offline<a class="headerlink" href="#verify-a-saved-recipe-offline" title="Link to this heading">#</a></h3>
+<p>For a completed two-stage QAT export with a resident backbone package, run
+these commands from the repository root. Set <code class="docutils literal notranslate"><span class="pre">RUN</span></code> to the training output:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">RUN</span><span class="o">=</span>/path/to/run
+python<span class="w"> </span>examples/qualify_model.py<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RUN</span><span class="s2">&quot;</span>
 </pre></div>
 </div>
-<p>The board command validates all saved asset hashes, compares FPGA terminal
-spikes and host classifier logits, and reports call latency. It never treats
-the offline check as FPGA proof and does not supply an energy measurement.
-<code class="docutils literal notranslate"><span class="pre">--program</span></code> is an explicit request to write the image. Historical one-stage
-runs retain <code class="docutils literal notranslate"><span class="pre">train_recipes.py</span> <span class="pre">--verify-existing</span></code> and their separate
-<code class="docutils literal notranslate"><span class="pre">validation-proof/</span></code> receipt.</p>
+<p>Look for <code class="docutils literal notranslate"><span class="pre">asset_hashes:</span> <span class="pre">PASS</span></code> and <code class="docutils literal notranslate"><span class="pre">host_head_exact:</span> <span class="pre">true</span></code>. The verifier checks
+the files against <code class="docutils literal notranslate"><span class="pre">result.json</span></code> and applies the saved classifier to the saved
+golden. FPGA execution is reported as <code class="docutils literal notranslate"><span class="pre">NOT_RUN</span></code>. Legacy pilots use
+<code class="docutils literal notranslate"><span class="pre">train_recipes.py</span> <span class="pre">--verify-existing</span></code> and write a separate <code class="docutils literal notranslate"><span class="pre">validation-proof/</span></code>.</p>
+</section>
+<section id="export-a-trained-backbone-for-pynq-z2">
+<h3>Export a trained backbone for PYNQ-Z2<a class="headerlink" href="#export-a-trained-backbone-for-pynq-z2" title="Link to this heading">#</a></h3>
+<p>The two-stage trainer exports against its default target. For the board,
+compile the restored QAT backbone against the board’s bitstream and compare
+its output with the original recipe golden on the same input.</p>
+<p>This workstation example restores a <strong>baseline MobileNet recipe with a mean
+head</strong>. It uses the architecture dimensions from the run and preserves the
+original package. For other recipes, restore the exact architecture, head and
+QAT settings from training before compiling. The board helper below requires
+a single resident v12 binary-event package.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">PYTHONPATH</span><span class="o">=</span>src:examples<span class="w"> </span>python<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;PYTHON&#39;</span>
+<span class="s">import json</span>
+<span class="s">import os</span>
+<span class="s">from pathlib import Path</span>
+
+<span class="s">import numpy as np</span>
+<span class="s">import torch</span>
+<span class="s">import spikepress</span>
+<span class="s">from train.native import NativeClassifier</span>
+
+<span class="s">run = Path(os.environ[&quot;RUN&quot;])</span>
+<span class="s">record = json.loads((run / &quot;result.json&quot;).read_text())</span>
+<span class="s">spec = record[&quot;protocol&quot;]</span>
+<span class="s">if (record[&quot;status&quot;] != &quot;TRAINED_COMPILED_CANDIDATE&quot; or spec[&quot;recipe&quot;] != &quot;mobilenet&quot;</span>
+<span class="s">        or spec[&quot;head_mode&quot;] != &quot;mean&quot; or spec.get(&quot;architecture&quot;, &quot;baseline&quot;) != &quot;baseline&quot;):</span>
+<span class="s">    raise ValueError(&quot;expected a two-stage baseline MobileNet QAT export with a mean head&quot;)</span>
+
+<span class="s">model = NativeClassifier(&quot;mobilenet&quot;, spec[&quot;timesteps&quot;], spec[&quot;widths&quot;],</span>
+<span class="s">                         head_mode=&quot;mean&quot;, stem_stride=spec[&quot;stem_stride&quot;])</span>
+<span class="s">model.load_state_dict(torch.load(run / &quot;checkpoint.pt&quot;, map_location=&quot;cpu&quot;, weights_only=True))</span>
+<span class="s">model.eval()</span>
+<span class="s">model.set_training_stage(&quot;qat&quot;)</span>
+<span class="s">events = torch.from_numpy(np.load(run / &quot;input.npy&quot;, allow_pickle=False))</span>
+<span class="s">reference = np.load(run / &quot;golden.npy&quot;, allow_pickle=False)</span>
+<span class="s">image = &quot;bitstreams/pynq-z2/spikemold.bit&quot;</span>
+<span class="s">backbone, _ = spikepress.prepare(model.backbone, events, bitstream=image, validate=False)</span>
+<span class="s">compiled = spikepress.compile(backbone, events, bitstream=image)</span>
+<span class="s">actual = compiled.compile_input(events).expected_spikes_thwc</span>
+<span class="s">np.testing.assert_array_equal(actual.transpose(0, 3, 1, 2)[None], reference)</span>
+<span class="s">spikepress.save(compiled, run / &quot;board-model.spm&quot;)</span>
+<span class="s">PYTHON</span>
+</pre></div>
+</div>
+</section>
+<section id="compare-backbone-spikes-on-the-board">
+<h3>Compare backbone spikes on the board<a class="headerlink" href="#compare-backbone-spikes-on-the-board" title="Link to this heading">#</a></h3>
+<p><a class="reference internal" href="inputs.html#convert-a-recipe-golden-for-the-board-helper"><span class="std std-ref">Convert the recipe golden</span></a>
+to <code class="docutils literal notranslate"><span class="pre">golden-thwc.npy</span></code> in the run directory. On the workstation, transfer the
+image-bound package, its original input and the converted reference to a new
+board directory:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">BOARD_HOST</span><span class="o">=</span>your-board-user@your-board-hostname
+ssh<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BOARD_HOST</span><span class="s2">&quot;</span><span class="w"> </span><span class="s1">&#39;mkdir spikepress-recipe&#39;</span>
+scp<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RUN</span><span class="s2">/board-model.spm&quot;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RUN</span><span class="s2">/input.npy&quot;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RUN</span><span class="s2">/golden-thwc.npy&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">&quot;</span><span class="nv">$BOARD_HOST</span><span class="s2">:spikepress-recipe/&quot;</span>
+</pre></div>
+</div>
+<p>On the board, complete <a class="reference internal" href="board.html#install-on-the-board"><span class="std std-ref">board installation</span></a>.
+From the matching checkout, run:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">BOARD_DEMO</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/spikepress-recipe&quot;</span>
+<span class="s2">&quot;</span><span class="nv">$BOARD_PY</span><span class="s2">&quot;</span><span class="w"> </span>examples/run_board.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bitstream<span class="w"> </span>bitstreams/pynq-z2/spikemold.bit<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--model<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BOARD_DEMO</span><span class="s2">/board-model.spm&quot;</span><span class="w"> </span>--inputs<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BOARD_DEMO</span><span class="s2">/input.npy&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--golden<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BOARD_DEMO</span><span class="s2">/golden-thwc.npy&quot;</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$BOARD_DEMO</span><span class="s2">/result.json&quot;</span><span class="w"> </span>--program
+</pre></div>
+</div>
+<p>Omit <code class="docutils literal notranslate"><span class="pre">--program</span></code> if the matching overlay is already loaded. A
+<code class="docutils literal notranslate"><span class="pre">PASS_BOARD_GOLDEN</span></code> result verifies the backbone output on this window.
+The offline verifier checks the saved classifier separately.</p>
 <p>For a small supported residual model, <code class="docutils literal notranslate"><span class="pre">examples/train_features.py</span> <span class="pre">--feature</span> <span class="pre">residual</span></code> exports a three-convolution, one-OR-merge model. This is residual
 feature coverage, not deployed ResNet19. Multiple residual reuse and pre-spike
 ADD remain unsupported.</p>
+</section>
 </section>
 </section>
 
@@ -568,7 +637,12 @@ ADD remain unsupported.</p>
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training-and-exporting">Training and exporting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training-and-exporting">Training and exporting</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#verify-a-saved-recipe-offline">Verify a saved recipe offline</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#export-a-trained-backbone-for-pynq-z2">Export a trained backbone for PYNQ-Z2</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-backbone-spikes-on-the-board">Compare backbone spikes on the board</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

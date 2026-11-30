@@ -404,22 +404,28 @@ sidecar must be present. Selecting the profile does not program a board.</p>
 <h2>Train on a GPU<a class="headerlink" href="#train-on-a-gpu" title="Link to this heading">#</a></h2>
 <p>Run the <a class="reference internal" href="setup.html#install-and-verify-spikepress"><span class="std std-ref">CUDA verification example</span></a>
 before training to confirm that PyTorch can execute on your GPU.</p>
-<p>The following example runs two training updates with a synthetic binary
-input. It uses CUDA when available. Move the model to its device before
+<p>From the repository root, run two training updates on synthetic binary input,
+then export for PYNQ-Z2. The example uses CUDA when available. Move the model to its device before
 constructing the optimizer, and keep each input and target on that same
 device.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">mkdtemp</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">spikepress</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">spikepress.nn</span><span class="w"> </span><span class="kn">import</span> <span class="n">LIFConv2d</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">spikepress.sparse_event_training</span><span class="w"> </span><span class="kn">import</span> <span class="n">SparseEventTrainingPreset</span>
 
 <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 <span class="n">device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">&quot;cuda&quot;</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">&quot;cpu&quot;</span><span class="p">)</span>
 <span class="n">preset</span> <span class="o">=</span> <span class="n">SparseEventTrainingPreset</span><span class="p">(</span><span class="n">timesteps</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">LIFConv2d</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">decay_shift</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-                  <span class="n">preset</span><span class="o">=</span><span class="n">preset</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
-<span class="n">model</span><span class="o">.</span><span class="n">collect_activity</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">layer</span> <span class="o">=</span> <span class="n">LIFConv2d</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">decay_shift</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                  <span class="n">preset</span><span class="o">=</span><span class="n">preset</span><span class="p">)</span>
+<span class="n">layer</span><span class="o">.</span><span class="n">collect_activity</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">layer</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
 <span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">momentum</span><span class="o">=</span><span class="mf">0.9</span><span class="p">)</span>
 
 <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
@@ -431,17 +437,33 @@ device.</p>
     <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
     <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">device</span><span class="o">.</span><span class="n">type</span><span class="si">}</span><span class="s2">: final training loss </span><span class="si">{</span><span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">torch</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">loss</span><span class="p">)</span>
 <span class="n">export_model</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
 <span class="n">export_input</span> <span class="o">=</span> <span class="n">events</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span>  <span class="c1"># one window, B=1, still T=4</span>
+
+<span class="n">bitstream</span> <span class="o">=</span> <span class="s2">&quot;bitstreams/pynq-z2/spikemold.bit&quot;</span>
+<span class="n">prepared</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">export_model</span><span class="p">,</span> <span class="n">export_input</span><span class="p">,</span> <span class="n">bitstream</span><span class="o">=</span><span class="n">bitstream</span><span class="p">,</span>
+                                 <span class="n">validate</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">compiled</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">prepared</span><span class="p">,</span> <span class="n">export_input</span><span class="p">,</span> <span class="n">bitstream</span><span class="o">=</span><span class="n">bitstream</span><span class="p">)</span>
+<span class="n">golden</span> <span class="o">=</span> <span class="n">compiled</span><span class="o">.</span><span class="n">compile_input</span><span class="p">(</span><span class="n">export_input</span><span class="p">)</span><span class="o">.</span><span class="n">expected_spikes_thwc</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="n">prepared</span><span class="p">(</span><span class="n">export_input</span><span class="p">)</span><span class="o">.</span><span class="n">numpy</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">golden</span><span class="p">,</span> <span class="n">expected</span><span class="p">)</span>
+
+<span class="n">export_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">mkdtemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;spikepress-training-&quot;</span><span class="p">))</span>
+<span class="n">artifact</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">compiled</span><span class="p">,</span> <span class="n">export_dir</span> <span class="o">/</span> <span class="s2">&quot;model.spm&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">artifact</span><span class="p">)</span> <span class="o">==</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">compiled</span><span class="o">.</span><span class="n">package</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;CPU golden matched. Saved </span><span class="si">{</span><span class="n">artifact</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>CPU golden matched. Saved ...model.spm
 </pre></div>
 </div>
 <p>For a real dataset, the loader supplies the windows and targets. If transfer
 time matters, use a pinned-memory DataLoader on CUDA and transfer batches
 with <code class="docutils literal notranslate"><span class="pre">.to(device,</span> <span class="pre">non_blocking=True)</span></code>. Start with a batch that fits GPU memory
-and measure throughput. Use the CPU evaluation copy and representative
-batch-1 input in the preparation and export workflow below. The standalone
-CPU workflow above also checks package export and step-boundary resumption.</p>
+and measure throughput. The export uses a CPU evaluation copy and a
+representative batch-1 input. A successful run prints the path to the reloaded package.</p>
 </section>
 <section id="cpu-and-gpu-training-by-batch-size">
 <h2>CPU and GPU training by batch size<a class="headerlink" href="#cpu-and-gpu-training-by-batch-size" title="Link to this heading">#</a></h2>
@@ -619,19 +641,12 @@ revalidate the training outcome. Execution controls do not change the estimator.
 </section>
 <section id="export-and-resume">
 <h2>Export and resume<a class="headerlink" href="#export-and-resume" title="Link to this heading">#</a></h2>
-<p>After training, use an evaluation model, then prepare, compile and save. This
-fragment skips preparation’s compiler validation because compile follows:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">prepared</span><span class="p">,</span> <span class="n">details</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">(),</span> <span class="n">example</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">spikepress</span><span class="o">.</span><span class="n">format_preflight</span><span class="p">(</span><span class="n">details</span><span class="p">[</span><span class="s2">&quot;preflight&quot;</span><span class="p">],</span>
-                                  <span class="n">compilation</span><span class="o">=</span><span class="n">details</span><span class="p">[</span><span class="s2">&quot;compatibility&quot;</span><span class="p">]))</span>  <span class="c1"># NOT_RUN</span>
-<span class="n">compiled</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">prepared</span><span class="p">,</span> <span class="n">example</span><span class="p">)</span>
-<span class="n">spikepress</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">compiled</span><span class="p">,</span> <span class="s2">&quot;model.spm&quot;</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Pass <code class="docutils literal notranslate"><span class="pre">bitstream=</span></code> to both calls when exporting for a specific image. Default
-<code class="docutils literal notranslate"><span class="pre">validate=True</span></code> performs compatibility checks; <code class="docutils literal notranslate"><span class="pre">False</span></code> also skips explicit count
-capture. <code class="docutils literal notranslate"><span class="pre">prepare</span></code> deep-copies parameters, binds T, can freeze learnable decay,
-and preserves train/eval mode. An optimizer for the original model does not
+<p>The GPU example above prepares, compiles, saves and reloads the trained model.
+Use the same <code class="docutils literal notranslate"><span class="pre">bitstream</span></code> selection for preparation and compilation when targeting
+a specific image. <code class="docutils literal notranslate"><span class="pre">validate=False</span></code> skips preparation’s compiler validation and
+explicit count capture because compilation follows; the default <code class="docutils literal notranslate"><span class="pre">validate=True</span></code>
+performs compatibility checks. <code class="docutils literal notranslate"><span class="pre">prepare</span></code> deep-copies parameters, binds T, can
+freeze learnable decay, and preserves train/eval mode. An optimizer for the original model does not
 update the copy. Save architecture, T, reset/decay and execution configuration
 with <code class="docutils literal notranslate"><span class="pre">state_dict</span></code>; <code class="docutils literal notranslate"><span class="pre">.spm</span></code> is a deployment artifact, not a training checkpoint.
 Recompile to a new path after changes.</p>

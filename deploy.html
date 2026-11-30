@@ -442,49 +442,49 @@ matching head. Existing v1 mean assets keep their original interpretation.
 Application export accepts v12 binary event packages with terminal spike
 records. Resident and segmented programs retain their compiler capacity
 limits.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/application_deployment.py<span class="w"> </span>--output<span class="w"> </span>/tmp/new-spikepress-app
-spikepress<span class="w"> </span>inspect-deployment<span class="w"> </span>/tmp/new-spikepress-app/application
-</pre></div>
+</section>
+<section id="choose-a-classification-api">
+<h2>Choose a classification API<a class="headerlink" href="#choose-a-classification-api" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Available input</p></th>
+<th class="head"><p>Call</p></th>
+<th class="head"><p>Execution</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Sensor events, <code class="docutils literal notranslate"><span class="pre">N,4</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">app.run(board,</span> <span class="pre">raw_events)</span></code></p></td>
+<td><p>FPGA inference + host head</p></td>
+</tr>
+<tr class="row-odd"><td><p>Captured v12 result words</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">app.classify(words,</span> <span class="pre">window_tag=tag)</span></code></p></td>
+<td><p>Host frame check + application head</p></td>
+</tr>
+<tr class="row-even"><td><p>Decoded terminal spike records from <code class="docutils literal notranslate"><span class="pre">board.run</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">readout.linear(result,</span> <span class="pre">weight,</span> <span class="pre">bias,</span> <span class="pre">**geometry)</span></code></p></td>
+<td><p>Host mean pooling + linear head</p></td>
+</tr>
+</tbody>
+</table>
 </div>
-<p>Use a new output directory. The example creates <code class="docutils literal notranslate"><span class="pre">model.spm</span></code>, an <code class="docutils literal notranslate"><span class="pre">application/</span></code>
-manifest and assets, <code class="docutils literal notranslate"><span class="pre">raw_events.npy</span></code>, <code class="docutils literal notranslate"><span class="pre">encoded.npy</span></code>, and <code class="docutils literal notranslate"><span class="pre">report.json</span></code>.
-For a locally available, qualified image and matching sidecars, add
-<code class="docutils literal notranslate"><span class="pre">--bitstream</span> <span class="pre">bitstreams/pynq-z2/spikemold.bit</span></code> when exporting; this selects its compiler
-profile without programming hardware. Transfer the complete application and
-matching image bundle to the board through your established procedure.</p>
-<p>This example encodes and exports on the CPU; its report says hardware
-qualification <code class="docutils literal notranslate"><span class="pre">NOT_CHECKED</span></code>. It needs the installed C native extension.
-Compiler-only installs can export/inspect applications but execution raises if
-native code is missing. No Python numerical fallback is selected.</p>
-<p>When a matching profile is qualified and board execution has been authorized,
-use the existing Board lifecycle:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># board is an explicitly authorized, connected, matching Board session.</span>
-<span class="n">app</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">board</span><span class="p">)</span>  <span class="c1"># Explicit load; does not retry or clear a fault.</span>
+<p>For sensor events, transfer the full image-bound application bundle to the
+board, then <a class="reference internal" href="board.html"><span class="std std-doc">open a matching board session</span></a>. Load the application
+once in that session:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">app</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">board</span><span class="p">)</span>
 <span class="n">prediction</span> <span class="o">=</span> <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">board</span><span class="p">,</span> <span class="n">raw_events</span><span class="p">,</span> <span class="n">window_tag</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">prediction</span><span class="p">[</span><span class="s2">&quot;label&quot;</span><span class="p">],</span> <span class="n">prediction</span><span class="p">[</span><span class="s2">&quot;logits&quot;</span><span class="p">])</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">run</span></code> requires the same explicitly loaded application snapshot. It encodes in
-C and passes the existing <code class="docutils literal notranslate"><span class="pre">Classifier</span></code> to native <code class="docutils literal notranslate"><span class="pre">Board.run(readout=...)</span></code>.
-Reloading another model invalidates that application binding. Existing board
-fault/quarantine rules still apply. The wrapper’s <code class="docutils literal notranslate"><span class="pre">NOT_CHECKED</span></code> field is a
-qualification label, even when a real device is used; it is not a test receipt.
-Python still orchestrates Board/DMA calls in the current runtime: see the
-<a class="reference external" href="https://github.com/jiwoonl/SpikeMold/blob/main/docs/r114.md">C migration gates</a> before calling the whole driver C.</p>
-<p>For repeated use of the same input with a supported resident model or Count
-program, <code class="docutils literal notranslate"><span class="pre">board.prepare_input(input_tensor)</span></code> creates an owned snapshot. Pass the
-handle to <code class="docutils literal notranslate"><span class="pre">board.run()</span></code>; every call still transfers the input and executes the
-model. Reloading or closing the Board invalidates it, and other virtual and
-hybrid programs do not support this handle. Include the one-time preparation
-cost when reporting end-to-end timing. See <a class="reference internal" href="setup.html"><span class="std std-doc">installation</span></a> for
-an example and the full lifecycle.</p>
-<p>For externally captured v12 raw result words, <code class="docutils literal notranslate"><span class="pre">app.classify(words,</span> <span class="pre">window_tag=17)</span></code> validates the complete frame and runs its head through the
-existing C parser and readout. It rejects truncation, extra words, incorrect
-tags/metadata, record-count mismatch, duplicates, faults and nonfinite scores.
-Hashless frames report <code class="docutils literal notranslate"><span class="pre">result_hash_source:</span> <span class="pre">host_context</span></code>; this cannot attest
-the executed image or session. Bind capture, bit/HWH and session provenance
-separately. <code class="docutils literal notranslate"><span class="pre">Board.run()</span></code> returns decoded results, not raw words; pass those
-through <code class="docutils literal notranslate"><span class="pre">app.run</span></code> rather than passing its mapping to <code class="docutils literal notranslate"><span class="pre">classify</span></code>.</p>
+<p>Loading a different model invalidates the application binding. To reuse
+a prepared input with the Board API, see <a class="reference internal" href="board.html#reuse-an-input"><span class="std std-ref">Reuse an input</span></a>.</p>
+<p>For a captured frame, use the tag from that execution. <code class="docutils literal notranslate"><span class="pre">app.classify</span></code> checks
+frame integrity, terminal metadata and the window tag. For a hashless frame,
+<code class="docutils literal notranslate"><span class="pre">result_hash_source=&quot;host_context&quot;</span></code> identifies the source of the expected hash.
+Retain the capture’s image and session identity separately.</p>
+<p>For decoded spike records, pass the trained mean-head weights and the terminal
+layer’s shape, timestep count and state address bounds. The returned logits
+use the training class order. See the <a class="reference internal" href="readout.html"><span class="std std-doc">readout example</span></a>.</p>
 <p>Exports require a fresh destination and write <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> last. A partial
 directory is not complete. Model/head/package hashes catch inconsistent assets;
 they do not authenticate a self-provided manifest. The head loader bounds both
@@ -543,6 +543,7 @@ to a new directory and explicitly loading it; keep the old directory for rollbac
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-a-complete-cpu-export">Run a complete CPU export</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bind-your-own-application">Bind your own application</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choose-a-classification-api">Choose a classification API</a></li>
 </ul>
   </nav></div>
 
