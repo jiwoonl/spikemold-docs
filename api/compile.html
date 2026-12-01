@@ -579,8 +579,8 @@ This example compiles a skip branch and prints the model’s integer output coun
 <dd><p>Compile an explicit temporal ADD graph, optionally selecting its image.</p>
 <p><code class="docutils literal notranslate"><span class="pre">bitstream</span></code> selects the existing compiler profile from the verified image
 trio. It does not program a board or convert an arbitrary training model.
-Set <code class="docutils literal notranslate"><span class="pre">adaptation='issnn_int4'</span></code> to quantize the IS-SNN Gesture final SEWBlock
-on the selected compact image. The result is a float32 HybridProgram.</p>
+Set <code class="docutils literal notranslate"><span class="pre">adaptation='issnn_int4'</span></code> to quantize a supported IS-SNN Gesture
+first or final SEWBlock on the selected compact image.</p>
 </dd></dl>
 
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">runpy</span>
