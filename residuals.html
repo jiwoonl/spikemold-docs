@@ -502,15 +502,17 @@ state. The input has 32 channels at 128×128 and 16 timesteps.</p>
 </div>
 <p>Each Conv/LIF layer uses two packages, covering channels 0–15 and 16–31 in
 order. Each package runs four row tiles with halo rows. The host shares one
-binary tensor with a fresh bias channel across each pair. Each installation
-packs and transfers its own input. The second layer uses the joined outputs of
-the first. Both layers use half retention and reset to zero on a spike.</p>
+binary tensor with a fresh bias channel across each pair. When the row selectors
+match and workspace permits, the runtime packs that tensor once. Each package
+receives its own sealed input and transfer. The second layer uses the joined
+outputs of the first. Both layers use half retention and reset to zero on a spike.</p>
 <p>With a compatible <a class="reference internal" href="board.html"><span class="std std-doc">board session</span></a>, call <code class="docutils literal notranslate"><span class="pre">board.load(loaded)</span></code> and
 <code class="docutils literal notranslate"><span class="pre">merged</span> <span class="pre">=</span> <span class="pre">board.run(stem)[&quot;output&quot;]</span></code>. The result is a uint8 BTCHW tensor with
 values 0, 1 or 2 from adding the second layer’s spikes to the original stem.
-Pooling belongs to the next layer. Install the native runtime from the same SDK
-revision for byte operations and tiled output handling. Verification for this
-block uses workstation replay.</p>
+Pooling belongs to the next layer. Load the graph once per board session to
+reuse its validated packages across inputs. The board still installs all four
+packages for every window. Install the native runtime from the same SDK
+revision for byte operations and tiled output handling.</p>
 </section>
 </section>
 
