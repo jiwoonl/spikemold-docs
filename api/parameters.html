@@ -672,13 +672,16 @@ Matching shapes alone does not qualify a pretrained float model’s conversion.<
 </section>
 <section id="residual-add-export">
 <h2>Residual ADD export<a class="headerlink" href="#residual-add-export" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">compile_residual_add(model,</span> <span class="pre">example_input,</span> <span class="pre">*,</span> <span class="pre">target=&quot;pynq-z2&quot;,</span> <span class="pre">bitstream=None)</span></code>
+<p><code class="docutils literal notranslate"><span class="pre">compile_residual_add(model,</span> <span class="pre">example_input,</span> <span class="pre">*,</span> <span class="pre">target=&quot;pynq-z2&quot;,</span> <span class="pre">bitstream=None,</span> <span class="pre">adaptation=None)</span></code>
 accepts the explicit integer temporal ADD graph described in
 <a class="reference internal" href="../residuals.html"><span class="std std-doc">residual addition</span></a>. <code class="docutils literal notranslate"><span class="pre">model</span></code> must be in eval mode and its
 weights/thresholds must satisfy that graph’s integer contract. <code class="docutils literal notranslate"><span class="pre">example_input</span></code>
 is one binary B,T,C,H,W window. <code class="docutils literal notranslate"><span class="pre">target</span></code> retains the existing default;
-<code class="docutils literal notranslate"><span class="pre">bitstream</span></code> selects its verified image profile and rejects conflicting metadata.
-It does not convert an arbitrary training model or program an FPGA.</p>
+<code class="docutils literal notranslate"><span class="pre">bitstream</span></code> selects its verified image profile and rejects conflicting metadata.</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">adaptation=&quot;issnn_int4&quot;</span></code> to pass the IS-SNN Gesture final block and a
+<code class="docutils literal notranslate"><span class="pre">(1,16,32,2,2)</span></code> count tensor with integer values in [0,7]. This mode requires
+a matching bitstream and returns a hybrid program with dense residual output.
+See the <a class="reference internal" href="../residuals.html#compile-the-is-snn-gesture-final-block"><span class="std std-ref">final-block example</span></a>.</p>
 </section>
 <section id="input-and-terminal-helpers">
 <h2>Input and terminal helpers<a class="headerlink" href="#input-and-terminal-helpers" title="Link to this heading">#</a></h2>

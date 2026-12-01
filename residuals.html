@@ -435,8 +435,8 @@ or treat this example as surrogate-gradient training.</p>
 </pre></div>
 </div>
 </section>
-<section id="limits">
-<h2>Limits<a class="headerlink" href="#limits" title="Link to this heading">#</a></h2>
+<section id="integer-graph-limits">
+<h2>Integer graph limits<a class="headerlink" href="#integer-graph-limits" title="Link to this heading">#</a></h2>
 <p>The graph must satisfy the existing integer, topology, count-domain,
 no-overflow and capacity checks. Multiplicity is bounded; unsupported raw-input
 shortcuts, merge patterns and saturation-order changes reject. The compiler
@@ -447,6 +447,41 @@ intermediates. Generic <code class="docutils literal notranslate"><span class="p
 dense-output path and is not this program’s count-output validator. Existing
 board results for ADD models retain their original source/input scope in
 <a class="reference internal" href="results.html"><span class="std std-doc">performance</span></a>.</p>
+</section>
+<section id="compile-the-is-snn-gesture-final-block">
+<h2>Compile the IS-SNN Gesture final block<a class="headerlink" href="#compile-the-is-snn-gesture-final-block" title="Link to this heading">#</a></h2>
+<p>For the author’s IS-SNN Gesture network, pass the final 2×2 <code class="docutils literal notranslate"><span class="pre">SEWBlock</span></code>
+(<code class="docutils literal notranslate"><span class="pre">model.conv[13]</span></code>) and select <code class="docutils literal notranslate"><span class="pre">adaptation=&quot;issnn_int4&quot;</span></code>. This mode accepts
+the evaluation model with residual scale <code class="docutils literal notranslate"><span class="pre">alpha=1</span></code> and cleared neuron state.
+Use the checkpoint and scale from the model you evaluated. The author’s
+default constructor uses <code class="docutils literal notranslate"><span class="pre">alpha=0.5</span></code>, which this adapter rejects.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">spikepress</span>
+
+<span class="c1"># identity_tbchw is the input to model.conv[13], captured before conv1.</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">identity_tbchw</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">contiguous</span><span class="p">()</span>  <span class="c1"># (1, 16, 32, 2, 2)</span>
+<span class="n">block</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span><span class="o">.</span><span class="n">conv</span><span class="p">[</span><span class="mi">13</span><span class="p">]</span>
+<span class="n">program</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">compile_residual_add</span><span class="p">(</span>
+    <span class="n">block</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">adaptation</span><span class="o">=</span><span class="s2">"issnn_int4"</span><span class="p">,</span>
+    <span class="n">bitstream</span><span class="o">=</span><span class="s2">"bitstreams/pynq-z2/spikemold.bit"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">spikepress</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">program</span><span class="p">,</span> <span class="s2">"gesture-final-block.spm"</span><span class="p">)</span>
+<span class="n">loaded</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"gesture-final-block.spm"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Each input must contain integers from 0 through 7. The host encodes seven
+binary channel planes at each of the 16 timesteps and retains the original
+counts for the shortcut. One FPGA package runs both Conv/PLIF stages.
+A host addition returns <code class="docutils literal notranslate"><span class="pre">counts</span> <span class="pre">+</span> <span class="pre">spikes</span></code> as a float32 BTCHW tensor.
+For a compatible <a class="reference internal" href="board.html"><span class="std std-doc">board session</span></a>, use <code class="docutils literal notranslate"><span class="pre">board.load(loaded)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">merged</span> <span class="pre">=</span> <span class="pre">board.run(counts)[&quot;output&quot;]</span></code>. Install the native runtime built
+with count-plane support to execute this artifact.</p>
+<p>Weights use the author’s folded weight standardization and a separate INT4
+scale per output channel. Bias and threshold use nearest-even rounding. A
+nonzero first-layer bias uses a constant input plane. The adapter requires
+a zero quantized second-layer bias and projects each learned retention to
+1/4 when it is a closest supported value. The integer neuron starts at zero,
+uses a signed right shift and resets to zero on a spike. Recheck classification
+on representative data whenever you change the checkpoint or preprocessing.</p>
 </section>
 </section>
 
@@ -498,7 +533,8 @@ board results for ADD models retain their original source/input scope in
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-the-integer-export-example">Run the integer export example</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limits">Limits</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#integer-graph-limits">Integer graph limits</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compile-the-is-snn-gesture-final-block">Compile the IS-SNN Gesture final block</a></li>
 </ul>
   </nav></div>
 
