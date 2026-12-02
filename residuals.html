@@ -514,6 +514,66 @@ reuse its validated packages across inputs. The board still installs all four
 packages for every window. Install the native runtime from the same SDK
 revision for byte operations and tiled output handling.</p>
 </section>
+<section id="run-the-first-two-gesture-blocks">
+<h2>Run the first two Gesture blocks<a class="headerlink" href="#run-the-first-two-gesture-blocks" title="Link to this heading">#</a></h2>
+<p>For the 100 MHz Gesture profile, the checked byte decoder writes each binary
+PL result directly to a uint8 BTCHW array. It checks the frame, tag, state
+range, channel group and duplicate events before returning the result.
+The four packages still transfer their own input and output. Existing
+first-block programs also work with the legacy checked float64 decoder and
+conversion. Direct calls to <code class="docutils literal notranslate"><span class="pre">board.run_dense</span></code> retain their float64 output.</p>
+<p>The two-block example requires the three matching Gesture artifacts. The
+script verifies their SHA-256 hashes. Run it in the SDK environment for the
+image that produced those packages.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/issnn_residual_chain.py<span class="w"> </span>first.spm<span class="w"> </span>bias-3-conv1.spm<span class="w"> </span>bias-3-conv2.spm<span class="w"> </span>two-blocks.spm
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">program</span> <span class="o">=</span> <span class="n">spikepress</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"two-blocks.spm"</span><span class="p">)</span>
+<span class="n">board</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">program</span><span class="p">)</span>
+<span class="n">residual</span> <span class="o">=</span> <span class="n">board</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">stem</span><span class="p">)[</span><span class="s2">"output"</span><span class="p">]</span>  <span class="c1"># uint8 (1, 16, 32, 64, 64), values 0..3</span>
+</pre></div>
+</div>
+<p>The first block adds binary spikes to the stem. A native ARM kernel takes
+the maximum count in each 2×2 window. Two threshold planes encode counts of
+at least one and at least two. A constant channel carries the bias. The next
+two PL packages run the 64×64 convolutions and neurons. ARM adds the pooled
+shortcut to the second package’s spikes. Pooling the two branches separately
+would change the response to spikes at different sites.</p>
+<p>This graph requires the native count kernels from the matching SDK. Loading
+the first-block artifact still selects its original four packages. Selecting
+the two-block artifact moves two more learned layers to the integer profile.
+Validate its scores and classification on representative inputs.</p>
+<section id="run-residual-sum-and-pooling-on-pl">
+<h3>Run residual sum and pooling on PL<a class="headerlink" href="#run-residual-sum-and-pooling-on-pl" title="Link to this heading">#</a></h3>
+<p>To place the first residual sum and maximum on PL, compile the fixed
+8-channel groups on a workstation with the matching 100 MHz Gesture profile.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/issnn_residual_pool.py<span class="w"> </span>path/to/spikemold_r15.bit<span class="w"> </span>pool.spm
+</pre></div>
+</div>
+<p>On the board, supply the original stem and the binary output of the first
+block’s second convolution. Both inputs have shape <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">16,</span> <span class="pre">32,</span> <span class="pre">128,</span> <span class="pre">128)</span></code>
+and dtype <code class="docutils literal notranslate"><span class="pre">uint8</span></code>. The example loads one package and starts it four times.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">examples.issnn_residual_pool</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_first_branch</span><span class="p">,</span> <span class="n">load_package</span><span class="p">,</span> <span class="n">run_pool</span>
+
+<span class="n">board</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">load_first_branch</span><span class="p">(</span><span class="s2">"first.spm"</span><span class="p">))</span>
+<span class="n">branch</span> <span class="o">=</span> <span class="n">board</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">stem</span><span class="p">,</span> <span class="n">window_tag</span><span class="o">=</span><span class="mi">99</span><span class="p">)[</span><span class="s2">"output"</span><span class="p">]</span>
+<span class="n">pooled</span><span class="p">,</span> <span class="n">planes</span> <span class="o">=</span> <span class="n">run_pool</span><span class="p">(</span><span class="n">board</span><span class="p">,</span> <span class="n">stem</span><span class="p">,</span> <span class="n">branch</span><span class="p">,</span> <span class="n">load_package</span><span class="p">(</span><span class="s2">"pool.spm"</span><span class="p">),</span> <span class="n">tag</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+<span class="c1"># pooled: (1, 16, 32, 64, 64), counts 0..2</span>
+<span class="c1"># planes: (1, 16, 64, 64, 64), channels for counts &gt;=1 followed by counts &gt;=2</span>
+</pre></div>
+</div>
+<p>At each site two unit-weight taps compute the sum. Thresholds 1 and 2 encode
+its value before spatial pooling. ARM supplies both branches and collects the
+four groups. To continue into the 64×64 convolution, append the constant-one
+bias channel to <code class="docutils literal notranslate"><span class="pre">planes</span></code> and load the next package.</p>
+<p>On four matched Gesture development inputs, both partitions returned the
+same eleven scores. From binary branches to bias-ready input, the native ARM
+path took 0.371 s median. The grouped PL path took 2.204 s, including four
+extra input transfers and result frames. Use the six-package graph above
+for lower latency on this image. Across 100 development inputs it returned
+scores in 8.682 s median (P95 9.279 s) with 99 correct classifications.</p>
+</section>
+</section>
 </section>
 
 
@@ -567,6 +627,10 @@ revision for byte operations and tiled output handling.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#integer-graph-limits">Integer graph limits</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compile-the-is-snn-gesture-final-block">Compile the IS-SNN Gesture final block</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compile-the-is-snn-gesture-first-block">Compile the IS-SNN Gesture first block</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-the-first-two-gesture-blocks">Run the first two Gesture blocks</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#run-residual-sum-and-pooling-on-pl">Run residual sum and pooling on PL</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

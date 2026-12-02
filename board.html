@@ -405,8 +405,11 @@ applicable authority and procedure to operate and program the board.</p></li>
 and <a class="reference external" href="https://www.pynq.io/boards.html">board image downloads</a> first. The Git
 bundle contains the accelerator overlay, not an operating-system image.
 Existing physical results used Linux ARMv7, Python 3.10.4 and NumPy 1.21.5;
-a different board software image must pass the checks below. Use the board
-exclusively when programming or running it.</p>
+a different board software image must pass the checks below.</p>
+<p>On a shared board, every overlay programmer and inference job must acquire
+the same board lock and hold it through the last transfer. Reprogramming while
+a process still uses the old MMIO mapping can terminate that process with
+<code class="docutils literal notranslate"><span class="pre">SIGBUS</span></code>. Start a fresh session and verify the loaded image before resuming.</p>
 </section>
 <section id="export-on-the-workstation">
 <h2>1. Export on the workstation<a class="headerlink" href="#export-on-the-workstation" title="Link to this heading">#</a></h2>
